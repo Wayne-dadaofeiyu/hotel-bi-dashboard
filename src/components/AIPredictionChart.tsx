@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const Container = styled.div`
   height: 100%;
@@ -158,6 +159,13 @@ interface AIPredictionChartProps {
   selectedStore: { storeName: string };
 }
 
+// 门店类型中英文映射
+const storeTypeMap: Record<string, { zh: string; en: string }> = {
+  '业态齐全': { zh: '业态齐全', en: 'Complete Business' },
+  '部分业态': { zh: '部分业态', en: 'Partial Business' },
+  '基础业态': { zh: '基础业态', en: 'Basic Business' },
+};
+
 const generateStorePredictionData = (
   baseData: FutureDayData[] | undefined,
   storeType: string
@@ -167,12 +175,15 @@ const generateStorePredictionData = (
   let modifier = 1;
   switch (storeType) {
     case '业态齐全':
+    case 'Complete Business':
       modifier = 1.08;
       break;
     case '部分业态':
+    case 'Partial Business':
       modifier = 1.02;
       break;
     case '基础业态':
+    case 'Basic Business':
       modifier = 0.97;
       break;
   }
@@ -189,6 +200,7 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
+  const { language, t, getStoreName } = useLanguage();
 
   const safePrediction = prediction || {
     storePrediction: [],
@@ -220,12 +232,18 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
     const indices: number[] = [];
     const data = safePrediction.future30DaysData || [];
     data.forEach((item, index) => {
-      if (item.dayOfWeek === '六' || item.dayOfWeek === '日') {
+      if (item.dayOfWeek === '六' || item.dayOfWeek === '日' || item.dayOfWeek === 'Sat' || item.dayOfWeek === 'Sun') {
         indices.push(index);
       }
     });
     return indices;
   }, [safePrediction.future30DaysData]);
+
+  // 翻译门店类型
+  const translateStoreType = (type: string): string => {
+    const mapping = storeTypeMap[type];
+    return mapping ? mapping[language] : type;
+  };
 
   useEffect(() => {
     if (!chartRef.current || !safePrediction.future30DaysData || safePrediction.future30DaysData.length === 0) return;
@@ -253,6 +271,11 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
       i++;
     }
 
+    // 多语言文本
+    const clusterAvgText = language === 'zh' ? '集群平均' : 'Cluster Avg';
+    const currentStoreText = language === 'zh' ? '当前门店' : 'Current Store';
+    const storeNameDisplay = getStoreName(selectedStore?.storeName || '');
+
     const option = {
       tooltip: {
         trigger: 'axis',
@@ -270,7 +293,7 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
         }
       },
       legend: {
-        data: ['集群平均', selectedStore?.storeName || '当前门店'],
+        data: [clusterAvgText, storeNameDisplay || currentStoreText],
         top: 0,
         right: 0,
         textStyle: { color: 'rgba(255, 255, 255, 0.7)', fontSize: 9 },
@@ -309,7 +332,7 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
       },
       series: [
         {
-          name: '集群平均',
+          name: clusterAvgText,
           type: 'line',
           data: clusterData,
           lineStyle: { 
@@ -334,7 +357,7 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
           }
         },
         {
-          name: selectedStore?.storeName || '当前门店',
+          name: storeNameDisplay || currentStoreText,
           type: 'line',
           data: storePredictions,
           lineStyle: { 
@@ -360,7 +383,7 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [safePrediction.future30DaysData, storeData, weekendIndices, selectedStore?.storeName]);
+  }, [safePrediction.future30DaysData, storeData, weekendIndices, selectedStore?.storeName, language, getStoreName]);
 
   const currentSuggestion = useMemo(() => {
     if (!safePrediction.revenueSuggestions) return null;
@@ -369,23 +392,41 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
       s.stores.includes(selectedStore?.storeName || '')
     );
     
+    const weekendText = language === 'zh' 
+      ? `房价上浮${safePrediction.revenueSuggestions.weekendPriceAdjustment.percentage}%`
+      : `Price +${safePrediction.revenueSuggestions.weekendPriceAdjustment.percentage}%`;
+    const weekdayText = language === 'zh'
+      ? (strategy?.suggestion || '暂无建议')
+      : (strategy?.suggestion || 'No suggestion');
+    
     return {
-      weekend: `房价上浮${safePrediction.revenueSuggestions.weekendPriceAdjustment.percentage}%`,
-      weekday: strategy?.suggestion || '暂无建议'
+      weekend: weekendText,
+      weekday: weekdayText
     };
-  }, [safePrediction.revenueSuggestions, selectedStore?.storeName]);
+  }, [safePrediction.revenueSuggestions, selectedStore?.storeName, language]);
 
   const overall = safePrediction.overall;
+
+  // 多语言标签
+  const labels = {
+    title: language === 'zh' ? 'AI经营预测' : 'AI Business Prediction',
+    avg30: language === 'zh' ? '30天平均' : '30-Day Avg',
+    weekend: language === 'zh' ? '周末' : 'Weekend',
+    weekday: language === 'zh' ? '工作日' : 'Weekday',
+    revenueGrowth: language === 'zh' ? '营收环比' : 'Revenue MoM',
+    weekendLabel: language === 'zh' ? '周末:' : 'Weekend:',
+    weekdayLabel: language === 'zh' ? '工作日:' : 'Weekday:',
+  };
 
   return (
     <Container>
       <Header>
         <Title>
           <span className="icon">🔮</span>
-          AI经营预测
+          {labels.title}
         </Title>
         <StoreTag>
-          {selectedStore?.storeName}: {
+          {getStoreName(selectedStore?.storeName || '')}: {
             typeof currentStorePrediction?.predictionOccupancy === 'string' 
               ? currentStorePrediction.predictionOccupancy 
               : currentStorePrediction?.predictionOccupancy + '%'
@@ -396,19 +437,19 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
       {/* 核心指标展示 */}
       <MetricsRow>
         <MetricItem>
-          <span className="label">30天平均</span>
+          <span className="label">{labels.avg30}</span>
           <span className="value">{overall.future30DaysOccupancy}<span className="unit">%</span></span>
         </MetricItem>
         <MetricItem>
-          <span className="label">周末</span>
+          <span className="label">{labels.weekend}</span>
           <span className="value yellow">{overall.weekendOccupancy}<span className="unit">%</span></span>
         </MetricItem>
         <MetricItem>
-          <span className="label">工作日</span>
+          <span className="label">{labels.weekday}</span>
           <span className="value blue">{overall.weekdayOccupancy}<span className="unit">%</span></span>
         </MetricItem>
         <MetricItem>
-          <span className="label">营收环比</span>
+          <span className="label">{labels.revenueGrowth}</span>
           <span className="value">+{overall.revenuePredictionGrowth}<span className="unit">%</span></span>
         </MetricItem>
       </MetricsRow>
@@ -418,11 +459,11 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
       {currentSuggestion && (
         <SuggestionBar>
           <div className="item">
-            <span className="label">周末:</span>
+            <span className="label">{labels.weekendLabel}</span>
             <span className="value">{currentSuggestion.weekend}</span>
           </div>
           <div className="item">
-            <span className="label">工作日:</span>
+            <span className="label">{labels.weekdayLabel}</span>
             <span className="value">{currentSuggestion.weekday}</span>
           </div>
         </SuggestionBar>
