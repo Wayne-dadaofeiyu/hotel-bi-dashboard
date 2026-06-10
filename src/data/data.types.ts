@@ -2,7 +2,16 @@
  * 酒店集团BI可视化平台 - 数据类型定义
  */
 
-// ==================== 核心指标数据类型 ====================
+// ==================== 多语言支持 ====================
+import { BilingualLabel, Language } from '../i18n/translations';
+
+// ==================== 双语字段包装类型 ====================
+export interface BilingualField {
+  zh: string;
+  en: string;
+}
+
+// ==================== 核心指标数据类型（双语版） ====================
 export interface HeaderData {
   todayRevenue: number;           // 今日总营收（万元）
   yoyGrowth: number;              // 同比增长（%）
@@ -13,6 +22,8 @@ export interface HeaderData {
   clusterADR: number;             // 集群均价ADR（元）
   revPAR: number;                 // RevPAR（元）
   gopMargin: number;              // 集团GOP毛利率（%）
+  daysPassed?: number;            // 已过天数
+  annualRevenue?: number;         // 年度累计营收（万元）
 }
 
 // ==================== 门店业绩数据类型 ====================

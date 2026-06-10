@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes, css } from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
+import { 
+  headerLabels, 
+  storeLabels, 
+  roomStatusLabels, 
+  getStoreName,
+  formatRevenue,
+  unitLabels
+} from '../i18n/translations';
 
 // 淡入动画
 const fadeIn = keyframes`
@@ -434,6 +443,9 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
   onStoreChange,
   headerData
 }) => {
+  // 多语言支持
+  const { language, t } = useLanguage();
+  
   // 调试日志：显示综合入住率的来源
   useEffect(() => {
     const headerOccupancy = headerData.overallOccupancy;
@@ -469,44 +481,44 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
   // 从 props 获取 KPI 数据（使用安全的数据）
   const kpiData = [
     {
-      label: '今日总营收',
+      label: t(headerLabels.todayRevenue),
       value: safeData.todayRevenue,
-      unit: '万元',
+      unit: language === 'zh' ? '万元' : '10K CNY',
       icon: '💰',
       trend: { yoy: safeData.yoyGrowth, mom: safeData.momGrowth },
       type: 'revenue'
     },
     {
-      label: '本月累计营收',
+      label: t(headerLabels.monthlyRevenue),
       value: safeData.monthlyRevenue,
-      unit: '万元',
+      unit: language === 'zh' ? '万元' : '10K CNY',
       icon: '📊',
-      note: { label: '年度目标完成率', value: `${safeData.annualTargetRate.toFixed(1)}%` },
+      note: { label: t(headerLabels.annualTargetRate), value: `${safeData.annualTargetRate.toFixed(1)}%` },
       type: 'monthly'
     },
     {
-      label: '综合入住率',
+      label: t(headerLabels.overallOccupancy),
       value: safeData.overallOccupancy,
       unit: '%',
       icon: '🏨',
       type: 'occupancy'
     },
     {
-      label: '集群均价ADR',
+      label: t(headerLabels.clusterADR),
       value: safeData.clusterADR,
-      unit: '元',
+      unit: language === 'zh' ? '元' : 'CNY',
       icon: '💵',
       type: 'adr'
     },
     {
-      label: 'RevPAR',
+      label: t(headerLabels.revPAR),
       value: safeData.revPAR,
-      unit: '元',
+      unit: language === 'zh' ? '元' : 'CNY',
       icon: '📈',
       type: 'revpar'
     },
     {
-      label: '集团GOP毛利率',
+      label: t(headerLabels.gopMargin),
       value: safeData.gopMargin,
       unit: '%',
       icon: '🎯',
@@ -537,11 +549,11 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
             {kpi.trend && (
               <CardTrend $positive={kpi.trend.yoy > 0}>
                 <span className="trend-item">
-                  <span className="label">同比</span>
+                  <span className="label">{t(headerLabels.yoyGrowth)}</span>
                   {kpi.trend.yoy > 0 ? '+' : ''}{kpi.trend.yoy}%
                 </span>
                 <span className="trend-item">
-                  <span className="label">环比</span>
+                  <span className="label">{t(headerLabels.momGrowth)}</span>
                   {kpi.trend.mom > 0 ? '+' : ''}{kpi.trend.mom}%
                 </span>
               </CardTrend>
@@ -558,24 +570,24 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
       {/* 6店业绩排名 */}
       <ChartCard>
         <ChartTitle>
-          🏆 6店业绩排名
-          <span className="sub">点击切换门店</span>
+          🏆 {language === 'zh' ? '6店业绩排名' : '6-Store Ranking'}
+          <span className="sub">{language === 'zh' ? '点击切换门店' : 'Click to switch'}</span>
         </ChartTitle>
         <ClusterAverage>
           <div className="avg-item">
-            <div className="label">营收均值</div>
-            <div className="value">{avgRevenue}<span className="unit">万</span></div>
+            <div className="label">{language === 'zh' ? '营收均值' : 'Avg Revenue'}</div>
+            <div className="value">{avgRevenue}<span className="unit">{language === 'zh' ? '万' : '10K'}</span></div>
           </div>
           <div className="avg-item">
-            <div className="label">入住率均值</div>
+            <div className="label">{language === 'zh' ? '入住率均值' : 'Avg Occupancy'}</div>
             <div className="value">{avgOccupancy}<span className="unit">%</span></div>
           </div>
           <div className="avg-item">
-            <div className="label">RevPAR均值</div>
-            <div className="value">{avgRevPAR}<span className="unit">元</span></div>
+            <div className="label">{language === 'zh' ? 'RevPAR均值' : 'Avg RevPAR'}</div>
+            <div className="value">{avgRevPAR}<span className="unit">{language === 'zh' ? '元' : 'CNY'}</span></div>
           </div>
           <div className="avg-item">
-            <div className="label">GOP率均值</div>
+            <div className="label">{language === 'zh' ? 'GOP率均值' : 'Avg GOP'}</div>
             <div className="value">{avgGOPRate}<span className="unit">%</span></div>
           </div>
         </ClusterAverage>
@@ -589,24 +601,24 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
               >
                 <Rank $rank={store.rank}>{store.rank}</Rank>
                 <StoreName>
-                  {store.storeName}
-                  <div className="rooms">{store.roomCount}间房</div>
+                  {getStoreName(store.storeName, language)}
+                  <div className="rooms">{store.roomCount}{language === 'zh' ? '间房' : ' rooms'}</div>
                 </StoreName>
                 <MetricValue $highlight={store.revenue === storeData[0].revenue}>
-                  <div className="value">{store.revenue}万</div>
-                  <div className="label">营收</div>
+                  <div className="value">{store.revenue}{language === 'zh' ? '万' : 'K'}</div>
+                  <div className="label">{t(storeLabels.revenue)}</div>
                 </MetricValue>
                 <MetricValue>
                   <div className="value">{store.occupancy}%</div>
-                  <div className="label">入住率</div>
+                  <div className="label">{t(storeLabels.occupancy)}</div>
                 </MetricValue>
                 <MetricValue>
                   <div className="value">{store.revPAR}</div>
-                  <div className="label">RevPAR</div>
+                  <div className="label">{t(headerLabels.revPAR)}</div>
                 </MetricValue>
                 <MetricValue>
                   <div className="value">{store.gopRate}%</div>
-                  <div className="label">GOP率</div>
+                  <div className="label">{t(storeLabels.gopRate)}</div>
                 </MetricValue>
               </RankingItem>
             ))}
@@ -616,34 +628,34 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
       
       {/* 实时房态监控 */}
       <ChartCard>
-        <ChartTitle>🚪 实时房态监控</ChartTitle>
+        <ChartTitle>🚪 {language === 'zh' ? '实时房态监控' : 'Real-time Room Status'}</ChartTitle>
         <ChartWrapper>
           <RoomStatusGrid>
             {roomStatus.map((store) => (
               <RoomStatusCard key={store.storeName}>
-                <div className="store-name">{store.storeName.replace('店', '')}</div>
+                <div className="store-name">{getStoreName(store.storeName, language).replace(language === 'zh' ? '店' : ' Hotel', '')}</div>
                 <div className="stat-row">
-                  <span className="label">可售房</span>
+                  <span className="label">{t(roomStatusLabels.available)}</span>
                   <span className="value highlight">{store.available}</span>
                 </div>
                 <div className="stat-row">
-                  <span className="label">在住房</span>
+                  <span className="label">{t(roomStatusLabels.occupied)}</span>
                   <span className="value">{store.occupied.total}</span>
                 </div>
                 <div className="stat-row">
-                  <span className="label">├ 长租</span>
+                  <span className="label">├ {t(roomStatusLabels.longTerm)}</span>
                   <span className="value">{store.occupied.longTerm}</span>
                 </div>
                 <div className="stat-row">
-                  <span className="label">└ 短租</span>
+                  <span className="label">└ {t(roomStatusLabels.shortTerm)}</span>
                   <span className="value">{store.occupied.shortTerm}</span>
                 </div>
                 <div className="stat-row">
-                  <span className="label">脏房</span>
+                  <span className="label">{t(roomStatusLabels.dirty)}</span>
                   <span className="value warning">{store.dirty}</span>
                 </div>
                 <div className="stat-row">
-                  <span className="label">预抵/预离</span>
+                  <span className="label">{t(roomStatusLabels.arriving)}/{t(roomStatusLabels.departing)}</span>
                   <span className="value">{store.arriving}/{store.departing}</span>
                 </div>
               </RoomStatusCard>

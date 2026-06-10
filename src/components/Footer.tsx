@@ -2,6 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import AIPredictionChart from './AIPredictionChart';
 import RealTimeWarning from './RealTimeWarning';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const FooterContainer = styled.footer`
   height: 85px;
@@ -85,6 +86,8 @@ interface FooterProps {
 }
 
 const Footer: React.FC<FooterProps> = ({ warningData, prediction, selectedStore }) => {
+  const { language } = useLanguage();
+  
   return (
     <FooterContainer>
       <WarningSection>

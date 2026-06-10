@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const SelectorContainer = styled.div`
   background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(26, 31, 58, 0.8) 100%);
@@ -162,22 +163,22 @@ const ChartWrapper = styled.div`
 
 // 6家真实门店列表
 const STORE_LIST = [
-  { storeName: '喜来登店', storeCode: 'XLD' },
-  { storeName: '机场店', storeCode: 'JC' },
-  { storeName: '人民路店', storeCode: 'RML' },
-  { storeName: '杨家坪店', storeCode: 'YJP' },
-  { storeName: '万科里店', storeCode: 'WKL' },
-  { storeName: '国汇店', storeCode: 'GH' }
+  { storeName: '喜来登店', storeNameEn: 'Sheraton Hotel', storeCode: 'XLD' },
+  { storeName: '机场店', storeNameEn: 'Airport Hotel', storeCode: 'JC' },
+  { storeName: '人民路店', storeNameEn: 'Renmin Road Hotel', storeCode: 'RML' },
+  { storeName: '杨家坪店', storeNameEn: 'Yangjiaping Hotel', storeCode: 'YJP' },
+  { storeName: '万科里店', storeNameEn: 'Vanke Center Hotel', storeCode: 'WKL' },
+  { storeName: '国汇店', storeNameEn: 'Guohui Hotel', storeCode: 'GH' }
 ];
 
 // 业态映射
-const BUSINESS_TYPES_MAP: Record<string, string> = {
-  '喜来登店': '西餐+水疗+会议',
-  '机场店': '西餐+水疗+会议',
-  '人民路店': '西餐+水疗+会议',
-  '杨家坪店': '西餐+会议',
-  '万科里店': '西餐+会议',
-  '国汇店': '仅早餐'
+const BUSINESS_TYPES_MAP: Record<string, { zh: string; en: string }> = {
+  '喜来登店': { zh: '西餐+水疗+会议', en: 'Restaurant+Spa+Meeting' },
+  '机场店': { zh: '西餐+水疗+会议', en: 'Restaurant+Spa+Meeting' },
+  '人民路店': { zh: '西餐+水疗+会议', en: 'Restaurant+Spa+Meeting' },
+  '杨家坪店': { zh: '西餐+会议', en: 'Restaurant+Meeting' },
+  '万科里店': { zh: '西餐+会议', en: 'Restaurant+Meeting' },
+  '国汇店': { zh: '仅早餐', en: 'Breakfast Only' }
 };
 
 // 客源渠道配色
@@ -190,13 +191,13 @@ const CHANNEL_COLORS: Record<string, string> = {
   other: '#9ca3af'
 };
 
-const CHANNEL_NAMES: Record<string, string> = {
-  protocol: '协议',
-  ota: 'OTA',
-  tmc: 'TMC',
-  miniapp: '小程序',
-  newMedia: '新媒体',
-  other: '其他'
+const CHANNEL_NAMES: Record<string, { zh: string; en: string }> = {
+  protocol: { zh: '协议', en: 'Contract' },
+  ota: { zh: 'OTA', en: 'OTA' },
+  tmc: { zh: 'TMC', en: 'TMC' },
+  miniapp: { zh: '小程序', en: 'Mini App' },
+  newMedia: { zh: '新媒体', en: 'New Media' },
+  other: { zh: '其他', en: 'Other' }
 };
 
 interface StoreData {
@@ -237,6 +238,7 @@ const StoreSelector: React.FC<StoreSelectorProps> = ({
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
+  const { language, t } = useLanguage();
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedName = e.target.value;
@@ -246,8 +248,9 @@ const StoreSelector: React.FC<StoreSelectorProps> = ({
     }
   };
 
-  // 获取当前门店业态
-  const businessTypes = BUSINESS_TYPES_MAP[selectedStore.storeName] || '-';
+  // 获取当前门店业态（支持双语）
+  const businessTypesObj = BUSINESS_TYPES_MAP[selectedStore.storeName] || { zh: '-', en: '-' };
+  const businessTypes = language === 'en' ? businessTypesObj.en : businessTypesObj.zh;
 
   // 客源渠道图
   useEffect(() => {
@@ -258,7 +261,7 @@ const StoreSelector: React.FC<StoreSelectorProps> = ({
     }
 
     const chartData = Object.entries(channelDistribution).map(([key, value]) => ({
-      name: CHANNEL_NAMES[key] || key,
+      name: language === 'en' ? CHANNEL_NAMES[key]?.en : CHANNEL_NAMES[key]?.zh || key,
       value: value,
       itemStyle: {
         color: CHANNEL_COLORS[key] || '#9ca3af'
@@ -283,7 +286,7 @@ const StoreSelector: React.FC<StoreSelectorProps> = ({
         itemGap: 6
       },
       series: [{
-        name: '客源渠道',
+        name: language === 'en' ? 'Channel Distribution' : '客源渠道',
         type: 'pie',
         radius: ['35%', '55%'],
         center: ['50%', '42%'],
@@ -314,11 +317,11 @@ const StoreSelector: React.FC<StoreSelectorProps> = ({
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [channelDistribution]);
+  }, [channelDistribution, language]);
 
   return (
     <SelectorContainer>
-      <SelectorLabel>选择门店查看详情</SelectorLabel>
+      <SelectorLabel>{t('selectStoreDetail')}</SelectorLabel>
       <SelectWrapper>
         <StyledSelect 
           value={selectedStore.storeName}
@@ -326,7 +329,7 @@ const StoreSelector: React.FC<StoreSelectorProps> = ({
         >
           {STORE_LIST.map(store => (
             <option key={store.storeCode} value={store.storeName}>
-              {store.storeName}
+              {language === 'en' ? store.storeNameEn : store.storeName}
             </option>
           ))}
         </StyledSelect>
@@ -337,24 +340,24 @@ const StoreSelector: React.FC<StoreSelectorProps> = ({
       <KPISection>
         <KPIGrid>
           <KPIItem>
-            <div className="value">{selectedStore.roomCount}<span className="unit">间</span></div>
-            <div className="label">房量</div>
+            <div className="value">{selectedStore.roomCount}<span className="unit">{language === 'en' ? 'rooms' : '间'}</span></div>
+            <div className="label">{t('roomCount')}</div>
           </KPIItem>
           <KPIItem>
-            <div className="value green">{selectedStore.revenue}<span className="unit">万</span></div>
-            <div className="label">今日营收</div>
+            <div className="value green">{selectedStore.revenue}<span className="unit">{language === 'en' ? 'K' : '万'}</span></div>
+            <div className="label">{t('todayRevenue')}</div>
           </KPIItem>
           <KPIItem>
             <div className="value yellow">{selectedStore.occupancy}<span className="unit">%</span></div>
-            <div className="label">入住率</div>
+            <div className="label">{t('occupancyRate')}</div>
           </KPIItem>
           <KPIItem>
-            <div className="value">{adr || selectedStore.revPAR}<span className="unit">元</span></div>
-            <div className="label">ADR</div>
+            <div className="value">{adr || selectedStore.revPAR}<span className="unit">{language === 'en' ? '' : '元'}</span></div>
+            <div className="label">{t('adr')}</div>
           </KPIItem>
           <KPIItem>
             <BusinessTag>{businessTypes}</BusinessTag>
-            <div className="label">业态</div>
+            <div className="label">{t('businessType')}</div>
           </KPIItem>
         </KPIGrid>
       </KPISection>
@@ -364,7 +367,7 @@ const StoreSelector: React.FC<StoreSelectorProps> = ({
         <ChannelSection>
           <ChannelTitle>
             <span className="icon">📊</span>
-            客源渠道分布
+            {t('channelDistribution')}
           </ChannelTitle>
           <ChartWrapper ref={chartRef} />
         </ChannelSection>

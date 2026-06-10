@@ -6,6 +6,8 @@ import ChannelChart from './ChannelChart';
 import MemberTrendChart from './MemberTrendChart';
 import RevenueStructureChart from './RevenueStructureChart';
 import SupplyChainChart from './SupplyChainChart';
+import { useLanguage } from '../i18n/LanguageContext';
+import { panelTitles } from '../i18n/translations';
 
 const PanelContainer = styled.div`
   display: flex;
@@ -145,6 +147,9 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
   supplyChain,
   selectedStore 
 }) => {
+  // 多语言支持
+  const { language, t } = useLanguage();
+  
   // 转换supplyChain数据格式
   const supplyChainChartData = {
     linenWearRate: supplyChain.linenLossRate.data.map(item => ({
@@ -169,7 +174,7 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
       <StoreRevenueChart storeData={storeData} clusterAvgRevenue={2.42} />
       
       <ChannelCard>
-        <ChartTitle>📊 全渠道客源分布</ChartTitle>
+        <ChartTitle>📊 {language === 'zh' ? '全渠道客源分布' : 'Channel Distribution'}</ChartTitle>
         <ChartWrapper>
           <ChannelChart data={channelData} />
         </ChartWrapper>

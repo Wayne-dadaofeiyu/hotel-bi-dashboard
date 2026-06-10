@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { useData } from '../contexts/DataContext';
+import { useLanguage } from '../i18n/LanguageContext';
+import { 
+  pageTitles, 
+  timeLabels, 
+  formatDate as formatDateI18n, 
+  formatTime as formatTimeI18n
+} from '../i18n/translations';
 
 // 闪烁动画 - 透明度 0.6-1.0
 const blink = keyframes`
@@ -121,11 +128,38 @@ const DateDisplay = styled.div`
   ${css`animation: ${blink} 2s ease-in-out infinite;`}
 `;
 
-// 右侧占位，保持标题居中
+// 右侧区域
 const RightSection = styled.div`
   flex: 1;
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+`;
+
+// 语言切换按钮
+const LanguageToggle = styled.button`
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  border-radius: 4px;
+  color: #00f0ff;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  
+  &:hover {
+    background: rgba(0, 240, 255, 0.2);
+    border-color: rgba(0, 240, 255, 0.6);
+  }
+  
+  .lang-icon {
+    font-size: 16px;
+  }
 `;
 
 // 实时时间指示器
@@ -150,7 +184,8 @@ const LiveIndicator = styled.div<{ $isHistory?: boolean }>`
 `;
 
 const Header: React.FC = () => {
-  const { currentDate, setCurrentDate, headerData, getValidToday } = useData();
+  const { currentDate, setCurrentDate, getValidToday } = useData();
+  const { language, t, toggleLanguage, isZh, isEn } = useLanguage();
   const [liveTime, setLiveTime] = useState(new Date());
 
   // 获取有效的"今日"日期
@@ -175,7 +210,6 @@ const Header: React.FC = () => {
   const goToPrevDay = () => {
     const prevDate = new Date(currentDate);
     prevDate.setDate(prevDate.getDate() - 1);
-    // 限制：不能早于基准日期（2025年4月1日）
     const baseDate = new Date(2025, 3, 1);
     if (prevDate >= baseDate) {
       setCurrentDate(prevDate);
@@ -187,30 +221,20 @@ const Header: React.FC = () => {
     setCurrentDate(getValidToday());
   };
 
-  // 检查是否可以前进/后退
+  // 检查是否可以后退
   const canGoPrev = () => {
     const baseDate = new Date(2025, 3, 1);
     return currentDate > baseDate;
   };
 
-  // 格式化日期
-  const formatDate = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-    const weekday = weekdays[date.getDay()];
-    return `${year}年${month}月${day}日 ${weekday}`;
+  // 格式化日期（使用多语言）
+  const formatDisplayDate = (date: Date): string => {
+    return formatDateI18n(date, language);
   };
 
-  // 实时时间
-  const formatTime = (date: Date): string => {
-    return date.toLocaleTimeString('zh-CN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
-    });
+  // 实时时间（使用多语言）
+  const formatDisplayTime = (date: Date): string => {
+    return formatTimeI18n(date, language);
   };
 
   return (
@@ -221,28 +245,37 @@ const Header: React.FC = () => {
             ◀
           </NavButton>
           <DateText>
-            {formatDate(currentDate)}
+            {formatDisplayDate(currentDate)}
           </DateText>
           {!isToday() && (
             <TodayButton onClick={goToToday}>
-              回到今日
+              {t(timeLabels.backToToday)}
             </TodayButton>
           )}
         </DateNav>
       </LeftPlaceholder>
       
       <TitleWrapper>
-        <MainTitle>酒店智慧经营BI大屏 | 集团全域管控 · 单店精益运营</MainTitle>
+        <MainTitle>
+          {t(pageTitles.mainTitle)} | {t(pageTitles.subTitle)}
+        </MainTitle>
         <DateDisplay>
-          数据日期：{formatDate(currentDate)}
+          {t(timeLabels.dataDate)}：{formatDisplayDate(currentDate)}
         </DateDisplay>
       </TitleWrapper>
       
       <RightSection>
+        <LanguageToggle onClick={toggleLanguage}>
+          <span className="lang-icon">{isZh ? '🌐' : '🌐'}</span>
+          <span>{isZh ? 'EN' : '中文'}</span>
+        </LanguageToggle>
         <LiveIndicator $isHistory={!isToday()}>
           <div className="dot"></div>
-          <span>{isToday() ? `实时数据 · ${formatTime(liveTime)}` : '历史数据'}</span>
-          {!isToday() && <span className="time" style={{ display: 'none' }}>{formatTime(liveTime)}</span>}
+          <span>
+            {isToday() 
+              ? `${t(timeLabels.liveData)} · ${formatDisplayTime(liveTime)}` 
+              : t(timeLabels.historicalData)}
+          </span>
         </LiveIndicator>
       </RightSection>
     </HeaderContainer>

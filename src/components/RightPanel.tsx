@@ -6,6 +6,8 @@ import RoomStatusMonitor from './RoomStatusMonitor';
 import ServiceQualityChart from './ServiceQualityChart';
 import BusinessConversionChart from './BusinessConversionChart';
 import StoreEnergyEfficiency from './StoreEnergyEfficiency';
+import { useLanguage } from '../i18n/LanguageContext';
+import { panelTitles, predictionLabels, getStoreName } from '../i18n/translations';
 
 const PanelContainer = styled.div`
   display: flex;
@@ -437,6 +439,9 @@ const RightPanel: React.FC<RightPanelProps> = ({
   selectedStore,
   onStoreChange
 }) => {
+  // 多语言支持
+  const { language, t } = useLanguage();
+  
   // 获取当前选中门店的数据
   const currentStoreDaily = storeDailyData.find(s => s.storeName === selectedStore.storeName) || storeDailyData[0];
   const currentServiceQuality = serviceQuality.find(s => s.storeName === selectedStore.storeName) || serviceQuality[0];
@@ -480,28 +485,28 @@ const RightPanel: React.FC<RightPanelProps> = ({
       />
       
       <ChartCard style={{ flexShrink: 0, minHeight: '160px' }}>
-        <ChartTitle>🔮 AI预测</ChartTitle>
+        <ChartTitle>🔮 {t(panelTitles.aiPrediction)}</ChartTitle>
         <PredictionCard>
-          <div className="title">未来30天预测</div>
+          <div className="title">{language === 'zh' ? '未来30天预测' : '30-Day Forecast'}</div>
           <div className="prediction-row">
-            <span className="label">预计入住率</span>
+            <span className="label">{language === 'zh' ? '预计入住率' : 'Predicted Occupancy'}</span>
             <span className="value">{typeof currentPrediction?.predictionOccupancy === 'string' 
               ? currentPrediction.predictionOccupancy 
               : currentPrediction?.predictionOccupancy + '%'}</span>
           </div>
           <div className="prediction-row">
-            <span className="label">门店类型</span>
+            <span className="label">{language === 'zh' ? '门店类型' : 'Store Type'}</span>
             <span className="value">{currentPrediction?.storeType}</span>
           </div>
           <div className="prediction-row">
-            <span className="label">整体营收环比</span>
+            <span className="label">{language === 'zh' ? '整体营收环比' : 'Revenue QoQ'}</span>
             <span className="value">+{prediction.overall.revenuePredictionGrowth}%</span>
           </div>
           <div className="suggestion">
-            <strong>建议：</strong>
-            {currentPrediction?.storeType === '齐全' && '推出会议套餐提升工作日入住率'}
-            {currentPrediction?.storeType === '部分业态' && '推出西餐套餐提升转化'}
-            {currentPrediction?.storeType === '基础业态' && '推出长租周租套餐（下浮6%）'}
+            <strong>{language === 'zh' ? '建议：' : 'Suggestion: '}</strong>
+            {currentPrediction?.storeType === '齐全' && (language === 'zh' ? '推出会议套餐提升工作日入住率' : 'Launch meeting packages to boost weekday occupancy')}
+            {currentPrediction?.storeType === '部分业态' && (language === 'zh' ? '推出西餐套餐提升转化' : 'Launch western dining packages to boost conversion')}
+            {currentPrediction?.storeType === '基础业态' && (language === 'zh' ? '推出长租周租套餐（下浮6%）' : 'Launch long-term packages (6% discount)')}
           </div>
         </PredictionCard>
       </ChartCard>

@@ -6,6 +6,7 @@ import LeftPanel from './components/LeftPanel';
 import CenterPanel from './components/CenterPanel';
 import RightPanel from './components/RightPanel';
 import { DataProvider, useData, UpdateNotification } from './contexts/DataContext';
+import { LanguageProvider } from './i18n/LanguageContext';
 
 const fadeInOut = keyframes`
   0% {
@@ -183,9 +184,11 @@ const AppContent: React.FC = () => {
 // 包装Provider
 const App: React.FC = () => {
   return (
-    <DataProvider>
-      <AppContent />
-    </DataProvider>
+    <LanguageProvider>
+      <DataProvider>
+        <AppContent />
+      </DataProvider>
+    </LanguageProvider>
   );
 };
 
