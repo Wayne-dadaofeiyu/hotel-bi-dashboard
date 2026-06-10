@@ -1,0 +1,230 @@
+{
+  "groupOverview": {
+    "totalRevenue": 85680000,
+    "totalRooms": 2450,
+    "occupancyRate": 87.5,
+    "avgDailyRate": 680,
+    "revPAR": 595,
+    "guestSatisfaction": 92.3,
+    "yoyGrowth": 15.8,
+    "momGrowth": 8.2
+  },
+  "stores": [
+    {
+      "id": 1,
+      "name": "北京国贸店",
+      "code": "BJ-GM",
+      "revenue": 12500000,
+      "rooms": 320,
+      "occupancyRate": 91.2,
+      "avgDailyRate": 890,
+      "revPAR": 812,
+      "guestSatisfaction": 94.5,
+      "staffCount": 85,
+      "rating": 4.8,
+      "status": "excellent"
+    },
+    {
+      "id": 2,
+      "name": "上海陆家嘴店",
+      "code": "SH-LJZ",
+      "revenue": 13800000,
+      "rooms": 350,
+      "occupancyRate": 93.5,
+      "avgDailyRate": 920,
+      "revPAR": 860,
+      "guestSatisfaction": 95.2,
+      "staffCount": 92,
+      "rating": 4.9,
+      "status": "excellent"
+    },
+    {
+      "id": 3,
+      "name": "广州天河店",
+      "code": "GZ-TH",
+      "revenue": 9800000,
+      "rooms": 280,
+      "occupancyRate": 85.6,
+      "avgDailyRate": 650,
+      "revPAR": 556,
+      "guestSatisfaction": 91.8,
+      "staffCount": 72,
+      "rating": 4.6,
+      "status": "good"
+    },
+    {
+      "id": 4,
+      "name": "深圳福田店",
+      "code": "SZ-FT",
+      "revenue": 10500000,
+      "rooms": 300,
+      "occupancyRate": 88.9,
+      "avgDailyRate": 720,
+      "revPAR": 640,
+      "guestSatisfaction": 93.1,
+      "staffCount": 78,
+      "rating": 4.7,
+      "status": "excellent"
+    },
+    {
+      "id": 5,
+      "name": "成都春熙路店",
+      "code": "CD-CXL",
+      "revenue": 7200000,
+      "rooms": 240,
+      "occupancyRate": 82.3,
+      "avgDailyRate": 580,
+      "revPAR": 477,
+      "guestSatisfaction": 90.5,
+      "staffCount": 65,
+      "rating": 4.5,
+      "status": "good"
+    },
+    {
+      "id": 6,
+      "name": "杭州西湖店",
+      "code": "HZ-XH",
+      "revenue": 8900000,
+      "rooms": 260,
+      "occupancyRate": 86.7,
+      "avgDailyRate": 680,
+      "revPAR": 590,
+      "guestSatisfaction": 92.8,
+      "staffCount": 70,
+      "rating": 4.7,
+      "status": "excellent"
+    },
+    {
+      "id": 7,
+      "name": "西安钟楼店",
+      "code": "XA-ZL",
+      "revenue": 5600000,
+      "rooms": 200,
+      "occupancyRate": 78.5,
+      "avgDailyRate": 520,
+      "revPAR": 408,
+      "guestSatisfaction": 89.6,
+      "staffCount": 55,
+      "rating": 4.4,
+      "status": "normal"
+    },
+    {
+      "id": 8,
+      "name": "南京新街口店",
+      "code": "NJ-XJK",
+      "revenue": 6800000,
+      "rooms": 220,
+      "occupancyRate": 81.2,
+      "avgDailyRate": 560,
+      "revPAR": 455,
+      "guestSatisfaction": 90.2,
+      "staffCount": 58,
+      "rating": 4.5,
+      "status": "good"
+    }
+  ],
+  "monthlyTrend": [
+    { "month": "1月", "revenue": 6800, "occupancyRate": 82.5, "revPAR": 510 },
+    { "month": "2月", "revenue": 7200, "occupancyRate": 84.3, "revPAR": 535 },
+    { "month": "3月", "revenue": 7500, "occupancyRate": 85.6, "revPAR": 552 },
+    { "month": "4月", "revenue": 7800, "occupancyRate": 86.2, "revPAR": 568 },
+    { "month": "5月", "revenue": 8100, "occupancyRate": 87.5, "revPAR": 580 },
+    { "month": "6月", "revenue": 8500, "occupancyRate": 88.3, "revPAR": 595 },
+    { "month": "7月", "revenue": 9200, "occupancyRate": 90.5, "revPAR": 620 },
+    { "month": "8月", "revenue": 9500, "occupancyRate": 91.8, "revPAR": 635 },
+    { "month": "9月", "revenue": 8900, "occupancyRate": 89.6, "revPAR": 610 },
+    { "month": "10月", "revenue": 8600, "occupancyRate": 88.2, "revPAR": 598 },
+    { "month": "11月", "revenue": 8300, "occupancyRate": 86.5, "revPAR": 575 },
+    { "month": "12月", "revenue": 8568, "occupancyRate": 87.5, "revPAR": 595 }
+  ],
+  "weeklyTrend": [
+    { "date": "周一", "occupancyRate": 85.2, "revenue": 1120 },
+    { "date": "周二", "occupancyRate": 83.8, "revenue": 1080 },
+    { "date": "周三", "occupancyRate": 86.5, "revenue": 1150 },
+    { "date": "周四", "occupancyRate": 88.2, "revenue": 1190 },
+    { "date": "周五", "occupancyRate": 92.5, "revenue": 1350 },
+    { "date": "周六", "occupancyRate": 95.8, "revenue": 1480 },
+    { "date": "周日", "occupancyRate": 93.2, "revenue": 1420 }
+  ],
+  "roomTypes": [
+    { "type": "标准间", "count": 1200, "occupancy": 88.5, "revenue": 4200 },
+    { "type": "大床房", "count": 800, "occupancy": 92.3, "revenue": 3100 },
+    { "type": "豪华套房", "count": 300, "occupancy": 78.6, "revenue": 1800 },
+    { "type": "商务套房", "count": 150, "occupancy": 85.2, "revenue": 1250 },
+    { "type": "总统套房", "count": 20, "occupancy": 45.8, "revenue": 500 }
+  ],
+  "guestSource": [
+    { "source": "OTA平台", "percentage": 42.5, "count": 12580 },
+    { "source": "企业客户", "percentage": 28.3, "count": 8380 },
+    { "source": "会员直销", "percentage": 18.6, "count": 5500 },
+    { "source": "旅行社", "percentage": 7.2, "count": 2130 },
+    { "source": "其他渠道", "percentage": 3.4, "count": 1006 }
+  ],
+  "serviceQuality": {
+    "checkIn": 95.2,
+    "roomClean": 93.8,
+    "frontDesk": 94.5,
+    "concierge": 92.3,
+    "restaurant": 91.6,
+    "gym": 89.5
+  },
+  "staffPerformance": [
+    { "department": "前厅部", "staff": 45, "efficiency": 92.5, "satisfaction": 94.2 },
+    { "department": "客房部", "staff": 68, "efficiency": 88.6, "satisfaction": 91.8 },
+    { "department": "餐饮部", "staff": 32, "efficiency": 90.3, "satisfaction": 93.5 },
+    { "department": "安保部", "staff": 18, "efficiency": 95.8, "satisfaction": 96.2 },
+    { "department": "工程部", "staff": 12, "efficiency": 87.5, "satisfaction": 89.6 }
+  ],
+  "alerts": [
+    {
+      "id": 1,
+      "level": "high",
+      "type": "库存预警",
+      "store": "北京国贸店",
+      "message": "客房洗护用品库存不足，预计可维持2天",
+      "time": "2024-01-15 14:30:00",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "level": "medium",
+      "type": "设备故障",
+      "store": "上海陆家嘴店",
+      "message": "3楼电梯例行维护，预计停运4小时",
+      "time": "2024-01-15 13:15:00",
+      "status": "processing"
+    },
+    {
+      "id": 3,
+      "level": "low",
+      "type": "客诉提醒",
+      "store": "广州天河店",
+      "message": "客人投诉房间隔音效果差，已安排处理",
+      "time": "2024-01-15 11:45:00",
+      "status": "resolved"
+    },
+    {
+      "id": 4,
+      "level": "high",
+      "type": "人员紧缺",
+      "store": "深圳福田店",
+      "message": "本周末预计入住率95%，前台人员不足",
+      "time": "2024-01-15 10:20:00",
+      "status": "pending"
+    }
+  ],
+  "realTimeStats": {
+    "currentGuests": 2145,
+    "todayCheckIns": 186,
+    "todayCheckOuts": 152,
+    "pendingCleanings": 45,
+    "maintenanceRooms": 8,
+    "availableRooms": 245
+  },
+  "kpiTargets": {
+    "revenue": { "target": 90000000, "current": 85680000, "percentage": 95.2 },
+    "occupancy": { "target": 90, "current": 87.5, "percentage": 97.2 },
+    "satisfaction": { "target": 95, "current": 92.3, "percentage": 97.2 },
+    "revpar": { "target": 650, "current": 595, "percentage": 91.5 }
+  }
+}

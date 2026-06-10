@@ -1,0 +1,242 @@
+import React, { useEffect, useRef } from 'react';
+import * as echarts from 'echarts';
+import styled from 'styled-components';
+
+const ChartContainer = styled.div`
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+`;
+
+const ChartTitle = styled.h3`
+  font-size: 14px;
+  color: #ffffff;
+  text-align: center;
+  margin: 0 0 8px 0;
+  font-weight: 500;
+`;
+
+const ChartWrapper = styled.div`
+  flex: 1;
+  width: 100%;
+  position: relative;
+  min-height: 0;
+`;
+
+const BusinessNote = styled.div`
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+  padding: 5px 8px;
+  background: rgba(0, 240, 255, 0.05);
+  border-radius: 4px;
+  line-height: 1.4;
+  flex-shrink: 0;
+  
+  .highlight {
+    color: #00f0ff;
+    font-weight: 500;
+  }
+`;
+
+interface RevenueStructureChartProps {
+  data?: {
+    outer: Array<{ name: string; value: number; color?: string }>;
+    inner: Array<{ name: string; value: number; color?: string }>;
+  };
+}
+
+// 方案中的真实数据
+const defaultData = {
+  outer: [
+    { name: '客房', value: 58.5, color: '#4d96ff' },
+    { name: '早餐', value: 1.8, color: '#ffd93d' },
+    { name: '西餐', value: 10.6, color: '#6bcb77' },
+    { name: '水疗', value: 23.5, color: '#9b5de5' },
+    { name: '会议', value: 5.6, color: '#ff6b6b' }
+  ],
+  inner: [
+    { name: '客房-长租', value: 20.1, color: '#4d96ff' },
+    { name: '客房-短租', value: 38.4, color: '#82caff' }
+  ]
+};
+
+const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = defaultData }) => {
+  const chartRef = useRef<HTMLDivElement>(null);
+  const chartInstance = useRef<echarts.ECharts | null>(null);
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+    
+    if (!chartInstance.current) {
+      chartInstance.current = echarts.init(chartRef.current);
+    }
+
+    const option = {
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: 'rgba(10, 14, 39, 0.95)',
+        borderColor: '#00f0ff',
+        borderWidth: 1,
+        textStyle: {
+          color: '#ffffff',
+          fontSize: 10
+        },
+        formatter: (params: any) => {
+          return `${params.name}: ${params.value}%`;
+        }
+      },
+      legend: [
+        {
+          orient: 'vertical',
+          right: '2%',
+          top: '8%',
+          textStyle: {
+            color: '#ffffff',
+            fontSize: 9
+          },
+          itemWidth: 8,
+          itemHeight: 8,
+          itemGap: 4,
+          data: data.outer.map(item => item.name)
+        },
+        {
+          orient: 'vertical',
+          right: '2%',
+          bottom: '12%',
+          textStyle: {
+            color: '#ffffff',
+            fontSize: 9
+          },
+          itemWidth: 8,
+          itemHeight: 8,
+          itemGap: 4,
+          data: data.inner.map(item => item.name)
+        }
+      ],
+      series: [
+        // 外层饼图 - 业态分布
+        {
+          name: '业态营收',
+          type: 'pie',
+          radius: ['40%', '60%'],
+          center: ['32%', '50%'],
+          avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 3,
+            borderColor: 'rgba(10, 14, 39, 0.8)',
+            borderWidth: 1
+          },
+          label: {
+            show: true,
+            position: 'outside',
+            color: 'rgba(255, 255, 255, 0.8)',
+            fontSize: 9,
+            formatter: '{b}\n{d}%'
+          },
+          labelLine: {
+            show: true,
+            length: 10,
+            length2: 5,
+            lineStyle: {
+              color: 'rgba(0, 240, 255, 0.3)',
+              width: 1
+            }
+          },
+          emphasis: {
+            label: {
+              show: true,
+              fontSize: 10,
+              fontWeight: 'bold'
+            },
+            itemStyle: {
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(0, 240, 255, 0.5)'
+            }
+          },
+          data: data.outer.map(item => ({
+            value: item.value,
+            name: item.name,
+            itemStyle: {
+              color: item.color
+            }
+          }))
+        },
+        // 内层饼图 - 客房细分
+        {
+          name: '客房细分',
+          type: 'pie',
+          radius: ['20%', '38%'],
+          center: ['32%', '50%'],
+          avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 2,
+            borderColor: 'rgba(10, 14, 39, 0.8)',
+            borderWidth: 1
+          },
+          label: {
+            show: true,
+            position: 'outside',
+            color: 'rgba(255, 255, 255, 0.8)',
+            fontSize: 8,
+            formatter: '{b}\n{d}%'
+          },
+          labelLine: {
+            show: true,
+            length: 8,
+            length2: 4,
+            lineStyle: {
+              color: 'rgba(0, 240, 255, 0.3)',
+              width: 1
+            }
+          },
+          emphasis: {
+            label: {
+              show: true,
+              fontSize: 9,
+              fontWeight: 'bold'
+            },
+            itemStyle: {
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(0, 240, 255, 0.5)'
+            }
+          },
+          data: data.inner.map(item => ({
+            value: item.value,
+            name: item.name,
+            itemStyle: {
+              color: item.color
+            }
+          }))
+        }
+      ]
+    };
+
+    chartInstance.current.setOption(option);
+
+    const handleResize = () => {
+      chartInstance.current?.resize();
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [data]);
+
+  return (
+    <ChartContainer>
+      <ChartTitle>全业态营收结构</ChartTitle>
+      <ChartWrapper ref={chartRef} />
+      <BusinessNote>
+        <span className="highlight">业态差异：</span>
+        喜来登/机场/人民路（西餐+水疗+会议）｜杨家坪/万科里（西餐+会议）｜国汇（仅早餐）
+      </BusinessNote>
+    </ChartContainer>
+  );
+};
+
+export default RevenueStructureChart;
