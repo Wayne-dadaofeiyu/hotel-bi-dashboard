@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useMemo } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getStoreName } from '../i18n/translations';
 
 const Container = styled.div`
   height: 100%;
@@ -274,7 +275,7 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
     // 多语言文本
     const clusterAvgText = language === 'zh' ? '集群平均' : 'Cluster Avg';
     const currentStoreText = language === 'zh' ? '当前门店' : 'Current Store';
-    const storeNameDisplay = getStoreName(selectedStore?.storeName || '');
+    const storeNameDisplay = getStoreName(selectedStore?.storeName || '', language);
 
     const option = {
       tooltip: {
@@ -383,7 +384,7 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [safePrediction.future30DaysData, storeData, weekendIndices, selectedStore?.storeName, language, getStoreName]);
+  }, [safePrediction.future30DaysData, storeData, weekendIndices, selectedStore?.storeName, language]);
 
   const currentSuggestion = useMemo(() => {
     if (!safePrediction.revenueSuggestions) return null;
@@ -415,7 +416,7 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
           {t('ai.title')}
         </Title>
         <StoreTag>
-          {getStoreName(selectedStore?.storeName || '')}: {
+          {getStoreName(selectedStore?.storeName || '', language)}: {
             typeof currentStorePrediction?.predictionOccupancy === 'string' 
               ? currentStorePrediction.predictionOccupancy 
               : currentStorePrediction?.predictionOccupancy + '%'

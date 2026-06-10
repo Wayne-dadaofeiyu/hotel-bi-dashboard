@@ -245,7 +245,15 @@ const RealTimeWarning: React.FC<RealTimeWarningProps> = ({ warningData }) => {
         .replace(/共享供应链/g, 'Shared Supply Chain')
         .replace(/统一调配/g, 'Unified Allocation')
         .replace(/分钟/g, 'min')
-        .replace(/秒/g, 's');
+        .replace(/秒/g, 's')
+        .replace(/6店客诉响应时长均/g, 'Avg complaint response: ')
+        .replace(/近7天6店平均入住率/g, '7-day avg occupancy: ')
+        .replace(/国汇店最低/g, 'Guohui lowest')
+        .replace(/6店能耗均在/g, '6-store energy: ')
+        .replace(/入住率/g, 'occupancy')
+        .replace(/最低/g, 'lowest')
+        .replace(/平均/g, 'avg')
+        .replace(/店/g, ' Store');
     }
     return detail;
   };

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
-import { Language, BilingualLabel, getText, translations } from './translations';
+import { Language, BilingualLabel, getText, translations, getStoreName } from './translations';
 
 // ==================== 翻译键映射 ====================
 const translationKeys: Record<string, BilingualLabel> = {
@@ -129,18 +129,6 @@ const translationKeys: Record<string, BilingualLabel> = {
   businessRevenue: { zh: '业态营收', en: 'Business Revenue' },
   roomBreakdown: { zh: '客房细分', en: 'Room Breakdown' },
   businessDifference: { zh: '业态差异', en: 'Business Difference' },
-  
-  // 会员相关
-  totalMembers: { zh: '会员总规模', en: 'Total Members' },
-  monthlyNewMembers: { zh: '本月新增', en: 'New This Month' },
-  crossStoreRepurchase: { zh: '跨店复购率', en: 'Cross-Store Repurchase' },
-  memberConsumptionRatio: { zh: '会员消费占比', en: 'Member Consumption Ratio' },
-  highValueMembers: { zh: '高价值会员', en: 'High-Value Members' },
-  memberTrend: { zh: '会员增长趋势', en: 'Member Trend' },
-  memberConsumptionByStore: { zh: '6店会员消费占比', en: 'Member Consumption by Store' },
-  
-  // 房量
-  roomCount: { zh: '房量', en: 'Room Count' },
   
   // 预警
   'warning.realTimeWarning': { zh: '实时异常预警', en: 'Real-time Alerts' },
@@ -273,7 +261,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     toggleLanguage,
     isZh,
     isEn,
-  }), [language, setLanguage, t, toggleLanguage, isZh, isEn]);
+    getStoreName,
+  }), [language, setLanguage, t, toggleLanguage, isZh, isEn, getStoreName]);
 
   return (
     <LanguageContext.Provider value={value}>
