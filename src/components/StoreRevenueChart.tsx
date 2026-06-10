@@ -43,6 +43,7 @@ const ChartWrapper = styled.div`
 
 interface StoreData {
   storeName: string;
+  storeNameEn?: string;
   roomCount: number;
   revenue: number;
   occupancy: number;
@@ -74,11 +75,17 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
     // 按营收从高到低排序
     const sortedData = [...storeData].sort((a, b) => b.revenue - a.revenue);
     
-    // Y轴门店名称
-    const storeNames = sortedData.map(item => item.storeName);
+    // Y轴门店名称（根据语言选择）
+    const storeNames = sortedData.map(item => 
+      language === 'en' ? (item.storeNameEn || item.storeName) : item.storeName
+    );
     
     // X轴营收数据
     const revenues = sortedData.map(item => item.revenue);
+
+    // 获取显示店名（双语）
+    const getDisplayName = (data: StoreData) => 
+      language === 'en' ? (data.storeNameEn || data.storeName) : data.storeName;
 
     const option = {
       tooltip: {
@@ -95,14 +102,15 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
         },
         formatter: (params: any) => {
           const data = sortedData[params[0].dataIndex];
+          const displayName = getDisplayName(data);
           const roomCountLabel = t('roomCount');
           const occLabel = t('occupancyRate');
           const revparLabel = t('revpar');
           const gopLabel = t('gopMargin');
           if (language === 'en') {
-            return `${data.storeName}<br/>${roomCountLabel}: ${data.roomCount}<br/>${occLabel}: ${data.occupancy}%<br/>${revparLabel}: ${data.revPAR} CNY<br/>${gopLabel}: ${data.gopRate}%`;
+            return `${displayName}<br/>${roomCountLabel}: ${data.roomCount}<br/>${occLabel}: ${data.occupancy}%<br/>${revparLabel}: ${data.revPAR} CNY<br/>${gopLabel}: ${data.gopRate}%`;
           }
-          return `${data.storeName}<br/>房量: ${data.roomCount}间<br/>入住率: ${data.occupancy}%<br/>RevPAR: ${data.revPAR}元<br/>GOP率: ${data.gopRate}%`;
+          return `${displayName}<br/>房量: ${data.roomCount}间<br/>入住率: ${data.occupancy}%<br/>RevPAR: ${data.revPAR}元<br/>GOP率: ${data.gopRate}%`;
         }
       },
       grid: {

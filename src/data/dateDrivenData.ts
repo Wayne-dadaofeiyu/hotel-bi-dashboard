@@ -15,10 +15,11 @@ export const ANNUAL_TARGET = 5000;
 // 假设Q1完成约1400万，符合完成率约28%的逻辑
 export const Q1_REVENUE = 1400;
 
-// 各门店基础配置
+// 各门店基础配置（双语支持）
 export const STORE_CONFIGS = [
   {
     storeName: "喜来登店",
+    storeNameEn: "Sheraton Hotel",
     storeCode: "XLD",
     roomCount: 155,
     // 基础日营收（万元）
@@ -34,6 +35,7 @@ export const STORE_CONFIGS = [
   },
   {
     storeName: "机场店",
+    storeNameEn: "Airport Hotel",
     storeCode: "JC",
     roomCount: 132,
     baseDailyRevenue: 2.6,
@@ -44,6 +46,7 @@ export const STORE_CONFIGS = [
   },
   {
     storeName: "人民路店",
+    storeNameEn: "Renmin Road Hotel",
     storeCode: "RML",
     roomCount: 125,
     baseDailyRevenue: 2.3,
@@ -54,6 +57,7 @@ export const STORE_CONFIGS = [
   },
   {
     storeName: "杨家坪店",
+    storeNameEn: "Yangjiaping Hotel",
     storeCode: "YJP",
     roomCount: 106,
     baseDailyRevenue: 2.0,
@@ -64,6 +68,7 @@ export const STORE_CONFIGS = [
   },
   {
     storeName: "万科里店",
+    storeNameEn: "Vanke Center Hotel",
     storeCode: "WKL",
     roomCount: 92,
     baseDailyRevenue: 1.85,
@@ -74,6 +79,7 @@ export const STORE_CONFIGS = [
   },
   {
     storeName: "国汇店",
+    storeNameEn: "Guohui Hotel",
     storeCode: "GH",
     roomCount: 80,
     baseDailyRevenue: 1.6,
@@ -186,6 +192,7 @@ function generateStoreDataForDate(date: Date, storeConfig: typeof STORE_CONFIGS[
   
   return {
     storeName: storeConfig.storeName,
+    storeNameEn: storeConfig.storeNameEn,
     storeCode: storeConfig.storeCode,
     roomCount: storeConfig.roomCount,
     revenue,
