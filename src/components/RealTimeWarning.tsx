@@ -1,5 +1,6 @@
 import React from 'react';
 import styled, { keyframes, css } from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
 
 // 横向滚动动画
 const scrollAnimation = keyframes`
@@ -151,28 +152,33 @@ const SeverityBadge = styled.span<{ $severity: string }>`
   flex-shrink: 0;
   
   ${props => {
-    switch (props.$severity) {
-      case '轻度':
-        return css`
-          background: rgba(255, 217, 61, 0.25);
-          color: #ffd93d;
-        `;
-      case '正常':
-        return css`
-          background: rgba(107, 203, 119, 0.25);
-          color: #6bcb77;
-        `;
-      case '异常':
-        return css`
-          background: rgba(255, 107, 107, 0.25);
-          color: #ff6b6b;
-        `;
-      default:
-        return css`
-          background: rgba(0, 240, 255, 0.25);
-          color: #00f0ff;
-        `;
+    const severityEn = props.$severity;
+    const isWarning = severityEn === 'Warning' || severityEn === '轻度';
+    const isNormal = severityEn === 'Normal' || severityEn === '正常';
+    const isError = severityEn === 'Error' || severityEn === '异常';
+    
+    if (isWarning) {
+      return css`
+        background: rgba(255, 217, 61, 0.25);
+        color: #ffd93d;
+      `;
     }
+    if (isNormal) {
+      return css`
+        background: rgba(107, 203, 119, 0.25);
+        color: #6bcb77;
+      `;
+    }
+    if (isError) {
+      return css`
+        background: rgba(255, 107, 107, 0.25);
+        color: #ff6b6b;
+      `;
+    }
+    return css`
+      background: rgba(0, 240, 255, 0.25);
+      color: #00f0ff;
+    `;
   }}
 `;
 
@@ -192,15 +198,63 @@ interface RealTimeWarningProps {
   warningData: WarningItem[];
 }
 
+// 翻译映射
+const warningTypeMap: Record<string, { zh: string; en: string }> = {
+  '低入住时段预警': { zh: '低入住时段预警', en: 'Low Occupancy Alert' },
+  '能耗异常': { zh: '能耗异常', en: 'Energy Anomaly' },
+  '客诉超时': { zh: '客诉超时', en: 'Complaint Timeout' },
+  '库存预警': { zh: '库存预警', en: 'Inventory Warning' },
+};
+
+const severityMap: Record<string, { zh: string; en: string }> = {
+  '轻度': { zh: '轻度', en: 'Warning' },
+  '正常': { zh: '正常', en: 'Normal' },
+  '异常': { zh: '异常', en: 'Error' },
+};
+
 const RealTimeWarning: React.FC<RealTimeWarningProps> = ({ warningData }) => {
+  const { language, t } = useLanguage();
+  
   // 复制一份用于无缝滚动
   const scrollData = [...warningData, ...warningData];
+  
+  // 翻译预警类型
+  const translateWarningType = (type: string): string => {
+    const mapping = warningTypeMap[type];
+    return mapping ? mapping[language] : type;
+  };
+  
+  // 翻译严重程度
+  const translateSeverity = (severity: string): string => {
+    const mapping = severityMap[severity];
+    return mapping ? mapping[language] : severity;
+  };
+  
+  // 翻译详情（简单关键词替换）
+  const translateDetail = (detail: string): string => {
+    if (language === 'en') {
+      return detail
+        .replace(/正常区间/g, 'Normal Range')
+        .replace(/共享管控成效/g, 'Shared Control Effective')
+        .replace(/正常/g, 'Normal')
+        .replace(/达标/g, 'Target Met')
+        .replace(/充足/g, 'Sufficient')
+        .replace(/布草/g, 'Linen')
+        .replace(/食材/g, 'Food')
+        .replace(/库存/g, 'Inventory')
+        .replace(/共享供应链/g, 'Shared Supply Chain')
+        .replace(/统一调配/g, 'Unified Allocation')
+        .replace(/分钟/g, 'min')
+        .replace(/秒/g, 's');
+    }
+    return detail;
+  };
 
   return (
     <Container>
       <Header>
         <span className="icon">⚠️</span>
-        <span className="title">实时异常预警</span>
+        <span className="title">{t('warning.realTimeWarning')}</span>
       </Header>
       
       <ScrollContainer>
@@ -209,20 +263,20 @@ const RealTimeWarning: React.FC<RealTimeWarningProps> = ({ warningData }) => {
             <WarningCard 
               key={`${warning.id}-${index}`}
               $status={warning.status}
-              title={`${warning.warningType}\n${warning.detail}\n建议：${warning.suggestion}`}
+              title={`${translateWarningType(warning.warningType)}\n${translateDetail(warning.detail)}\n${language === 'zh' ? '建议' : 'Suggestion'}：${translateDetail(warning.suggestion)}`}
             >
               <span className="icon">{warning.icon}</span>
               <div className="content">
                 <WarningType $status={warning.status}>
-                  {warning.warningType}
+                  {translateWarningType(warning.warningType)}
                 </WarningType>
-                <SeverityBadge $severity={warning.severity}>
-                  {warning.severity}
+                <SeverityBadge $severity={translateSeverity(warning.severity)}>
+                  {translateSeverity(warning.severity)}
                 </SeverityBadge>
                 {warning.timeRange && (
                   <WarningDetail>{warning.timeRange}</WarningDetail>
                 )}
-                <WarningDetail>{warning.detail}</WarningDetail>
+                <WarningDetail>{translateDetail(warning.detail)}</WarningDetail>
               </div>
             </WarningCard>
           ))}
@@ -233,4 +287,3 @@ const RealTimeWarning: React.FC<RealTimeWarningProps> = ({ warningData }) => {
 };
 
 export default RealTimeWarning;
-

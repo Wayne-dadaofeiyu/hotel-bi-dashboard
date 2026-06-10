@@ -48,21 +48,34 @@ export const storeNames: Record<string, BilingualLabel> = {
 // ==================== 渠道标签 ====================
 export const channelLabels = {
   protocol: { zh: '协议单位', en: 'Corporate Accounts' },
-  ota: { zh: 'OTA', en: 'OTA' },
+  bigClient: { zh: '大客户/协议单位', en: 'Corporate Accounts' },
+  ota: { zh: 'OTA平台', en: 'OTA Platform' },
+  otaPlatform: { zh: 'OTA平台', en: 'OTA Platform' },
   tmc: { zh: 'TMC商旅', en: 'TMC Business Travel' },
+  tmcBusiness: { zh: 'TMC商旅', en: 'TMC Business Travel' },
   miniapp: { zh: '微信小程序', en: 'WeChat Mini App' },
+  wechatMiniapp: { zh: '微信小程序', en: 'WeChat Mini App' },
   newMedia: { zh: '新媒体', en: 'New Media' },
   walkin: { zh: '散客', en: 'Walk-in' },
   other: { zh: '其他', en: 'Other' },
+  channelDistribution: { zh: '渠道分布', en: 'Channel Distribution' },
+  guestSource: { zh: '客源渠道', en: 'Guest Channels' },
 };
 
 // ==================== 会员标签 ====================
 export const memberLabels = {
   totalMembers: { zh: '会员总规模', en: 'Total Members' },
+  memberFlywheel: { zh: '会员飞轮', en: 'Member Flywheel' },
   monthlyNew: { zh: '本月新增', en: 'New This Month' },
-  crossStoreRepurchase: { zh: '跨店复购率', en: 'Cross-Store Repurchase Rate' },
+  newThisMonth: { zh: '本月新增', en: 'New This Month' },
+  crossStoreRepurchase: { zh: '跨店复购率', en: 'Cross-Store Repurchase' },
   memberConsumptionRatio: { zh: '会员消费占比', en: 'Member Consumption Ratio' },
   highValueRatio: { zh: '高价值会员占比', en: 'High-Value Member Ratio' },
+  highValueMembers: { zh: '高价值会员', en: 'High-Value Members' },
+  memberTotal: { zh: '总会员数', en: 'Total Members' },
+  repurchaseRate: { zh: '跨店复购', en: 'Repurchase Rate' },
+  memberTrend: { zh: '会员增长趋势', en: 'Member Growth Trend' },
+  memberConsumptionByStore: { zh: '门店会员消费情况', en: 'Member Consumption by Store' },
 };
 
 // ==================== 营收结构标签 ====================
@@ -78,21 +91,28 @@ export const revenueStructureLabels = {
 
 // ==================== 房态标签 ====================
 export const roomStatusLabels = {
-  available: { zh: '可售房', en: 'Available Rooms' },
-  occupied: { zh: '在住房', en: 'Occupied Rooms' },
+  available: { zh: '可售房', en: 'Available' },
+  occupied: { zh: '在住房', en: 'Occupied' },
   longTerm: { zh: '长租', en: 'Long-term' },
   shortTerm: { zh: '短租', en: 'Short-term' },
-  dirty: { zh: '脏房', en: 'Dirty Rooms' },
-  arriving: { zh: '预抵', en: 'Expected Arrivals' },
-  departing: { zh: '预离', en: 'Expected Departures' },
+  dirty: { zh: '脏房', en: 'Dirty' },
+  arriving: { zh: '预抵', en: 'Arriving' },
+  departing: { zh: '预离', en: 'Departing' },
   totalRooms: { zh: '总房量', en: 'Total Rooms' },
+  roomStatusMonitor: { zh: '实时房态监控', en: 'Real-time Room Status' },
+  roomStatusType: { zh: '房态类型', en: 'Room Status' },
+  quantity: { zh: '数量', en: 'Quantity' },
+  percentage: { zh: '占比', en: 'Percentage' },
+  roomsUnit: { zh: '间', en: 'rooms' },
+  groupUnit: { zh: '组', en: 'groups' },
 };
 
 // ==================== 服务质量标签 ====================
 export const serviceQualityLabels = {
+  serviceQualityBoard: { zh: '服务质量看板', en: 'Service Quality Board' },
   nps: { zh: 'NPS评分', en: 'NPS Score' },
-  positiveRate: { zh: '好评率', en: 'Positive Rating' },
-  negativeRate: { zh: '差评率', en: 'Negative Rating' },
+  positiveRate: { zh: '好评率', en: 'Positive Rate' },
+  negativeRate: { zh: '差评率', en: 'Negative Rate' },
   responseTime: { zh: '响应时长', en: 'Response Time' },
   completionRate: { zh: '工单完成率', en: 'Completion Rate' },
   cleanliness: { zh: '清洁度', en: 'Cleanliness' },
@@ -100,6 +120,13 @@ export const serviceQualityLabels = {
   checkInEfficiency: { zh: '入住效率', en: 'Check-in Efficiency' },
   problemSolving: { zh: '问题解决', en: 'Problem Solving' },
   overallSatisfaction: { zh: '整体满意度', en: 'Overall Satisfaction' },
+  checkInService: { zh: '入住办理', en: 'Check-in Service' },
+  roomCleaning: { zh: '客房清洁', en: 'Room Cleaning' },
+  frontDeskService: { zh: '前台服务', en: 'Front Desk' },
+  conciergeService: { zh: '礼宾服务', en: 'Concierge' },
+  diningService: { zh: '餐饮服务', en: 'Dining Service' },
+  fitnessFacility: { zh: '健身设施', en: 'Fitness Facility' },
+  minutes: { zh: '分钟', en: 'min' },
 };
 
 // ==================== 能耗人效标签 ====================
@@ -127,19 +154,35 @@ export const conversionLabels = {
 
 // ==================== 预测标签 ====================
 export const predictionLabels = {
+  aiPrediction: { zh: 'AI经营预测', en: 'AI Prediction' },
   future30Days: { zh: '未来30天入住率预测', en: '30-Day Occupancy Forecast' },
-  weekendOccupancy: { zh: '周末入住率', en: 'Weekend Occupancy' },
-  weekdayOccupancy: { zh: '工作日入住率', en: 'Weekday Occupancy' },
+  day30Average: { zh: '30天平均', en: '30-Day Avg' },
+  weekendOccupancy: { zh: '周末入住率', en: 'Weekend' },
+  weekdayOccupancy: { zh: '工作日入住率', en: 'Weekday' },
+  weekend: { zh: '周末', en: 'Weekend' },
+  weekday: { zh: '工作日', en: 'Weekday' },
   revenuePrediction: { zh: '收益预测', en: 'Revenue Prediction' },
-  priceAdjustment: { zh: '价格调整建议', en: 'Price Adjustment Suggestion' },
+  revenueQoQ: { zh: '营收环比', en: 'Revenue QoQ' },
+  priceAdjustment: { zh: '价格调整建议', en: 'Price Adjustment' },
+  predictedOccupancy: { zh: '预计入住率', en: 'Predicted Occupancy' },
+  storeType: { zh: '门店类型', en: 'Store Type' },
+  future30DayForecast: { zh: '未来30天预测', en: '30-Day Forecast' },
+  clusterAverage: { zh: '集群平均', en: 'Cluster Avg' },
+  currentStore: { zh: '当前门店', en: 'Current Store' },
 };
 
 // ==================== 预警标签 ====================
 export const warningLabels = {
+  realTimeWarning: { zh: '实时异常预警', en: 'Real-time Alerts' },
   lowOccupancy: { zh: '低入住时段', en: 'Low Occupancy Period' },
+  lowOccupancyWarning: { zh: '低入住时段预警', en: 'Low Occupancy Alert' },
   energyAnomaly: { zh: '能耗异常', en: 'Energy Anomaly' },
   complaintTimeout: { zh: '客诉超时', en: 'Complaint Timeout' },
   inventoryWarning: { zh: '库存预警', en: 'Inventory Warning' },
+  normal: { zh: '正常', en: 'Normal' },
+  normalRange: { zh: '正常区间', en: 'Normal Range' },
+  suggestion: { zh: '建议', en: 'Suggestion' },
+  noSuggestion: { zh: '暂无建议', en: 'No Suggestion' },
 };
 
 // ==================== 时间/日期相关 ====================
@@ -174,7 +217,8 @@ export const panelTitles = {
   roomTypeDistribution: { zh: '房型分布', en: 'Room Type Distribution' },
   guestSourceAnalysis: { zh: '客源分析', en: 'Guest Source Analysis' },
   kpiBoard: { zh: '核心KPI指标板', en: 'KPI Dashboard' },
-  storeRanking: { zh: '门店排名', en: 'Store Ranking' },
+  storeRanking: { zh: '6店业绩排名', en: '6-Store Ranking' },
+  clickToSwitch: { zh: '点击切换门店', en: 'Click to switch' },
   realTimeStatus: { zh: '实时运营状态', en: 'Real-time Status' },
   monthlyPerformance: { zh: '月度综合表现', en: 'Monthly Performance' },
   storeDetail: { zh: '门店详情', en: 'Store Details' },
@@ -188,17 +232,64 @@ export const panelTitles = {
   energyEfficiency: { zh: '能耗人效', en: 'Energy & Efficiency' },
   aiPrediction: { zh: 'AI预测', en: 'AI Prediction' },
   roomStatus: { zh: '房态监控', en: 'Room Status Monitor' },
+  sixStoreMatrix: { zh: '6店业绩矩阵', en: '6-Store Performance Matrix' },
+  channelDistribution: { zh: '全渠道客源分布', en: 'Channel Distribution' },
+  // 均值标签
+  avgRevenue: { zh: '营收均值', en: 'Avg Revenue' },
+  avgOccupancy: { zh: '入住率均值', en: 'Avg Occupancy' },
+  avgRevPAR: { zh: 'RevPAR均值', en: 'Avg RevPAR' },
+  avgGOP: { zh: 'GOP率均值', en: 'Avg GOP' },
 };
 
 // ==================== 单位标签 ====================
 export const unitLabels = {
   yuan: { zh: '元', en: 'CNY' },
   wanYuan: { zh: '万元', en: '10K CNY' },
+  wan: { zh: '万', en: 'K' },
   percent: { zh: '%', en: '%' },
   rooms: { zh: '间', en: 'rooms' },
+  roomsShort: { zh: '间房', en: ' rooms' },
   hours: { zh: '小时', en: 'hours' },
-  minutes: { zh: '分钟', en: 'minutes' },
+  minutes: { zh: '分钟', en: 'min' },
   days: { zh: '天', en: 'days' },
+  people: { zh: '人', en: 'people' },
+  thousandPeople: { zh: '万人', en: 'K people' },
+};
+
+// ==================== 状态标签 ====================
+export const statusLabels = {
+  pending: { zh: '待处理', en: 'Pending' },
+  processing: { zh: '进行中', en: 'Processing' },
+  completed: { zh: '已完成', en: 'Completed' },
+  normal: { zh: '正常', en: 'Normal' },
+  warning: { zh: '预警', en: 'Warning' },
+  error: { zh: '异常', en: 'Error' },
+  high: { zh: '高', en: 'High' },
+  medium: { zh: '中', en: 'Medium' },
+  low: { zh: '低', en: 'Low' },
+};
+
+// ==================== 实时运营状态 ====================
+export const realTimeLabels = {
+  currentGuests: { zh: '当前住客', en: 'Current Guests' },
+  todayCheckIns: { zh: '今日入住', en: 'Today Check-ins' },
+  todayCheckOuts: { zh: '今日退房', en: 'Today Check-outs' },
+  pendingCleanings: { zh: '待清扫', en: 'Pending Cleaning' },
+  maintenanceRooms: { zh: '维修房', en: 'Maintenance Rooms' },
+  availableRooms: { zh: '可售房', en: 'Available Rooms' },
+};
+
+// ==================== 核心指标卡片 ====================
+export const kpiCardLabels = {
+  todayRevenue: { zh: '今日总收入', en: 'Today\'s Revenue' },
+  monthlyRevenue: { zh: '本月累计收入', en: 'Month-to-Date Revenue' },
+  overallOccupancy: { zh: '整体入住率', en: 'Overall Occupancy' },
+  clusterADR: { zh: '集群平均房价', en: 'Cluster ADR' },
+  revPAR: { zh: '每间可售房收入', en: 'RevPAR' },
+  gopMargin: { zh: '集团GOP利润率', en: 'Group GOP Margin' },
+  yoyGrowth: { zh: '同比增长', en: 'YoY Growth' },
+  annualTarget: { zh: '年度目标完成率', en: 'Annual Target' },
+  selectStore: { zh: '选择门店查看详情', en: 'Select Store for Details' },
 };
 
 // ==================== 图表类型 ====================

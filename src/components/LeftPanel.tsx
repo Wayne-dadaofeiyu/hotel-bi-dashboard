@@ -174,7 +174,7 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
       <StoreRevenueChart storeData={storeData} clusterAvgRevenue={2.42} />
       
       <ChannelCard>
-        <ChartTitle>📊 {language === 'zh' ? '全渠道客源分布' : 'Channel Distribution'}</ChartTitle>
+        <ChartTitle>📊 {t('channelDistribution')}</ChartTitle>
         <ChartWrapper>
           <ChannelChart data={channelData} />
         </ChartWrapper>

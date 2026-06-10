@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getText, channelLabels } from '../i18n/translations';
 
 const ChartWrapper = styled.div`
   height: 100%;
@@ -17,6 +19,16 @@ interface ChannelChartProps {
   data?: ChannelData[];
 }
 
+// 渠道名称映射
+const channelNameMap: Record<string, { zh: string; en: string }> = {
+  '大客户/协议单位': { zh: '大客户/协议单位', en: 'Corporate Accounts' },
+  'OTA平台': { zh: 'OTA平台', en: 'OTA Platform' },
+  'TMC商旅': { zh: 'TMC商旅', en: 'TMC Business Travel' },
+  '新媒体': { zh: '新媒体', en: 'New Media' },
+  '微信小程序': { zh: '微信小程序', en: 'WeChat Mini App' },
+  '散客': { zh: '散客', en: 'Walk-in' },
+};
+
 // 方案中的真实数据
 const defaultChannelData: ChannelData[] = [
   { channelName: '大客户/协议单位', percentage: 33.2, color: '#ff6b6b' },
@@ -30,6 +42,13 @@ const defaultChannelData: ChannelData[] = [
 const ChannelChart: React.FC<ChannelChartProps> = ({ data = defaultChannelData }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
+  const { language } = useLanguage();
+
+  // 翻译渠道名称
+  const getChannelName = (name: string): string => {
+    const mapping = channelNameMap[name];
+    return mapping ? mapping[language] : name;
+  };
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -37,6 +56,9 @@ const ChannelChart: React.FC<ChannelChartProps> = ({ data = defaultChannelData }
     if (!chartInstance.current) {
       chartInstance.current = echarts.init(chartRef.current);
     }
+
+    // 系列名称多语言
+    const seriesName = language === 'zh' ? '客源渠道' : 'Guest Channels';
 
     const option = {
       tooltip: {
@@ -64,7 +86,7 @@ const ChannelChart: React.FC<ChannelChartProps> = ({ data = defaultChannelData }
       },
       series: [
         {
-          name: '客源渠道',
+          name: seriesName,
           type: 'pie',
           radius: ['35%', '60%'],
           center: ['35%', '50%'],
@@ -104,7 +126,7 @@ const ChannelChart: React.FC<ChannelChartProps> = ({ data = defaultChannelData }
           },
           data: data.map(item => ({
             value: item.percentage,
-            name: item.channelName,
+            name: getChannelName(item.channelName),
             itemStyle: {
               color: item.color
             }
@@ -124,7 +146,7 @@ const ChannelChart: React.FC<ChannelChartProps> = ({ data = defaultChannelData }
     return () => {
       window.removeEventListener('resize', handleResize);
     };
-  }, [data]);
+  }, [data, language]);
 
   return (
     <ChartWrapper ref={chartRef} />
