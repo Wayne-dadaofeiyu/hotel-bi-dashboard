@@ -66,3 +66,6 @@ Thumbs.db
 .vite/
 
 .coze-logs
+
+# Preview files
+.preview
