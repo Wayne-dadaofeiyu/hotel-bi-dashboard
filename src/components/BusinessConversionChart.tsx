@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const Container = styled.div`
   background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(26, 31, 58, 0.8) 100%);
@@ -46,6 +47,9 @@ const BusinessTypeTag = styled.span<{ $type: string }>`
       case '业态齐全': return 'rgba(0, 240, 255, 0.2)';
       case '部分业态': return 'rgba(255, 217, 61, 0.2)';
       case '基础业态': return 'rgba(156, 163, 175, 0.2)';
+      case 'Complete': return 'rgba(0, 240, 255, 0.2)';
+      case 'Partial Business': return 'rgba(255, 217, 61, 0.2)';
+      case 'Basic Business': return 'rgba(156, 163, 175, 0.2)';
       default: return 'rgba(0, 240, 255, 0.2)';
     }
   }};
@@ -54,6 +58,9 @@ const BusinessTypeTag = styled.span<{ $type: string }>`
       case '业态齐全': return '#00f0ff';
       case '部分业态': return '#ffd93d';
       case '基础业态': return '#9ca3af';
+      case 'Complete': return '#00f0ff';
+      case 'Partial Business': return '#ffd93d';
+      case 'Basic Business': return '#9ca3af';
       default: return '#00f0ff';
     }
   }};
@@ -124,22 +131,19 @@ interface BusinessConversionChartProps {
   selectedStore: { storeName: string };
 }
 
-// 根据门店名称判断业态类型
-const getBusinessType = (storeName: string): string => {
-  const fullBusinessStores = ['喜来登店', '机场店', '人民路店'];
-  const partialBusinessStores = ['杨家坪店', '万科里店'];
-  
-  if (fullBusinessStores.includes(storeName)) return '业态齐全';
-  if (partialBusinessStores.includes(storeName)) return '部分业态';
-  return '基础业态';
-};
-
 // 配色映射
-const conversionColors: Record<string, string> = {
+const conversionColorsZh: Record<string, string> = {
   '客房→早餐': '#ffd93d',
   '客房→西餐': '#6bcb77',
   '客房→水疗': '#9b5de5',
   '客房→会议': '#ff6b6b'
+};
+
+const conversionColorsEn: Record<string, string> = {
+  'Room→Breakfast': '#ffd93d',
+  'Room→Restaurant': '#6bcb77',
+  'Room→SPA': '#9b5de5',
+  'Room→Meeting': '#ff6b6b'
 };
 
 const BusinessConversionChart: React.FC<BusinessConversionChartProps> = ({
@@ -148,16 +152,42 @@ const BusinessConversionChart: React.FC<BusinessConversionChartProps> = ({
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
+  const { language } = useLanguage();
 
   // 获取当前门店数据
   const currentData = useMemo(() => {
     return businessConversion.find(item => item.storeName === selectedStore.storeName) || businessConversion[0];
   }, [businessConversion, selectedStore.storeName]);
 
+  // 多语言标签
+  const labels = {
+    title: language === 'zh' ? '🔄 业态联动转化' : '🔄 Business Conversion',
+    conversionRevenue: language === 'zh' ? '联动营收占比' : 'Conversion Revenue',
+    businessType: {
+      complete: language === 'zh' ? '业态齐全' : 'Complete',
+      partial: language === 'zh' ? '部分业态' : 'Partial Business',
+      basic: language === 'zh' ? '基础业态' : 'Basic Business'
+    },
+    conversions: {
+      breakfast: language === 'zh' ? '客房→早餐' : 'Room→Breakfast',
+      western: language === 'zh' ? '客房→西餐' : 'Room→Restaurant',
+      spa: language === 'zh' ? '客房→水疗' : 'Room→SPA',
+      meeting: language === 'zh' ? '客房→会议' : 'Room→Meeting'
+    }
+  };
+
   // 获取业态类型
   const businessType = useMemo(() => {
-    return getBusinessType(selectedStore.storeName);
-  }, [selectedStore.storeName]);
+    const fullBusinessStores = ['喜来登店', '机场店', '人民路店'];
+    const partialBusinessStores = ['杨家坪店', '万科里店'];
+    
+    if (fullBusinessStores.includes(selectedStore.storeName)) return labels.businessType.complete;
+    if (partialBusinessStores.includes(selectedStore.storeName)) return labels.businessType.partial;
+    return labels.businessType.basic;
+  }, [selectedStore.storeName, labels.businessType]);
+
+  // 配色映射（根据语言）
+  const conversionColors = language === 'zh' ? conversionColorsZh : conversionColorsEn;
 
   // 构建漏斗图数据
   const funnelData = useMemo(() => {
@@ -168,20 +198,20 @@ const BusinessConversionChart: React.FC<BusinessConversionChartProps> = ({
     
     // 按顺序添加（从大到小）
     if (conversions.roomToBreakfast) {
-      data.push({ name: '客房→早餐', value: conversions.roomToBreakfast });
+      data.push({ name: labels.conversions.breakfast, value: conversions.roomToBreakfast });
     }
     if (conversions.roomToWestern) {
-      data.push({ name: '客房→西餐', value: conversions.roomToWestern });
+      data.push({ name: labels.conversions.western, value: conversions.roomToWestern });
     }
     if (conversions.roomToSpa) {
-      data.push({ name: '客房→水疗', value: conversions.roomToSpa });
+      data.push({ name: labels.conversions.spa, value: conversions.roomToSpa });
     }
     if (conversions.roomToMeeting) {
-      data.push({ name: '客房→会议', value: conversions.roomToMeeting });
+      data.push({ name: labels.conversions.meeting, value: conversions.roomToMeeting });
     }
     
     return data;
-  }, [currentData]);
+  }, [currentData, labels.conversions]);
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -240,8 +270,8 @@ const BusinessConversionChart: React.FC<BusinessConversionChartProps> = ({
           ...item,
           itemStyle: {
             color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-              { offset: 0, color: conversionColors[item.name] },
-              { offset: 1, color: `${conversionColors[item.name]}99` }
+              { offset: 0, color: conversionColors[item.name] || '#00f0ff' },
+              { offset: 1, color: `${conversionColors[item.name] || '#00f0ff'}99` }
             ])
           }
         }))
@@ -253,19 +283,19 @@ const BusinessConversionChart: React.FC<BusinessConversionChartProps> = ({
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [funnelData]);
+  }, [funnelData, conversionColors]);
 
   if (!currentData) return null;
 
   return (
     <Container>
       <Header>
-        <Title>🔄 业态联动转化</Title>
+        <Title>{labels.title}</Title>
         <BusinessTypeTag $type={businessType}>{businessType}</BusinessTypeTag>
       </Header>
       <ContentWrapper>
         <RevenueCard>
-          <RevenueLabel>联动营收<br/>占比</RevenueLabel>
+          <RevenueLabel>{labels.conversionRevenue}</RevenueLabel>
           <RevenueValue>
             {currentData.totalConversionRevenue}
             <span>%</span>

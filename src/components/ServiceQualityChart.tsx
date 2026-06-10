@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getStoreName } from '../i18n/translations';
 
 const QualityContainer = styled.div`
   background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(26, 31, 58, 0.8) 100%);
@@ -77,12 +79,12 @@ const MetricCard = styled.div`
 
 // 6店颜色映射（按排名）
 const STORE_COLORS: Record<string, string> = {
-  '喜来登店': '#ff6b6b',  // 第1名 - 红色
-  '机场店': '#ffd93d',    // 第2名 - 黄色
-  '人民路店': '#6bcb77',  // 第3名 - 绿色
-  '杨家坪店': '#4d96ff',  // 第4名 - 蓝色
-  '万科里店': '#9b5de5',  // 第5名 - 紫色
-  '国汇店': '#9ca3af'     // 第6名 - 灰色
+  '喜来登店': '#ff6b6b',
+  '机场店': '#ffd93d',
+  '人民路店': '#6bcb77',
+  '杨家坪店': '#4d96ff',
+  '万科里店': '#9b5de5',
+  '国汇店': '#9ca3af'
 };
 
 // 服务质量数据（严格按照方案）
@@ -98,11 +100,11 @@ const SERVICE_QUALITY_DATA = [
 // 数据标准化函数
 const normalizeData = (data: typeof SERVICE_QUALITY_DATA[0]) => {
   return [
-    data.nps,                          // NPS评分（73-78）
-    data.positiveRate,                 // 好评率（95.8-97.5）
-    100 - data.negativeRate,           // 差评率反向（99.8-99.5）
-    100 - data.responseTime,           // 响应时长反向（98.2-97.5）
-    data.completionRate                // 工单完成率（100）
+    data.nps,
+    data.positiveRate,
+    100 - data.negativeRate,
+    100 - data.responseTime,
+    data.completionRate
   ];
 };
 
@@ -117,6 +119,7 @@ const ServiceQualityChart: React.FC<ServiceQualityChartProps> = ({
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
+  const { language, t } = useLanguage();
 
   // 获取当前门店数据
   const currentStore = serviceQuality.find(s => s.storeName === selectedStore.storeName) || serviceQuality[0];
@@ -128,14 +131,22 @@ const ServiceQualityChart: React.FC<ServiceQualityChartProps> = ({
       chartInstance.current = echarts.init(chartRef.current);
     }
 
-    // 雷达图指标
-    const indicator = [
-      { name: 'NPS评分', max: 100 },
-      { name: '好评率', max: 100 },
-      { name: '差评率(反)', max: 100 },
-      { name: '响应速度', max: 100 },
-      { name: '工单完成率', max: 100 }
-    ];
+    // 雷达图指标（多语言）
+    const indicator = language === 'zh' 
+      ? [
+          { name: 'NPS评分', max: 100 },
+          { name: '好评率', max: 100 },
+          { name: '差评率(反)', max: 100 },
+          { name: '响应速度', max: 100 },
+          { name: '工单完成率', max: 100 }
+        ]
+      : [
+          { name: 'NPS Score', max: 100 },
+          { name: 'Positive Rate', max: 100 },
+          { name: 'Negative Rate(R)', max: 100 },
+          { name: 'Response Speed', max: 100 },
+          { name: 'Completion Rate', max: 100 }
+        ];
 
     const series = [{
       type: 'radar',
@@ -168,17 +179,26 @@ const ServiceQualityChart: React.FC<ServiceQualityChartProps> = ({
           fontSize: 11
         },
         formatter: (params: any) => {
-          const store = showCompare
-            ? serviceQuality.find(s => s.storeName === params.name)
-            : currentStore;
+          const store = currentStore;
           if (!store) return '';
-
-          return `${store.storeName}<br/>
-            NPS: ${store.nps}<br/>
-            好评率: ${store.positiveRate}%<br/>
-            差评率: ${store.negativeRate}%<br/>
-            响应时长: ${store.responseTime}分钟<br/>
-            工单完成率: ${store.completionRate}%`;
+          
+          const storeDisplayName = getStoreName(store.storeName, language);
+          
+          if (language === 'zh') {
+            return `${storeDisplayName}<br/>
+              NPS评分: ${store.nps}<br/>
+              好评率: ${store.positiveRate}%<br/>
+              差评率: ${store.negativeRate}%<br/>
+              响应时长: ${store.responseTime}分钟<br/>
+              工单完成率: ${store.completionRate}%`;
+          } else {
+            return `${storeDisplayName}<br/>
+              NPS Score: ${store.nps}<br/>
+              Positive Rate: ${store.positiveRate}%<br/>
+              Negative Rate: ${store.negativeRate}%<br/>
+              Response Time: ${store.responseTime}min<br/>
+              Completion Rate: ${store.completionRate}%`;
+          }
         }
       },
       radar: {
@@ -222,30 +242,40 @@ const ServiceQualityChart: React.FC<ServiceQualityChartProps> = ({
     return () => {
       window.removeEventListener('resize', handleResize);
     };
-  }, [currentStore, serviceQuality]);
+  }, [currentStore, serviceQuality, language]);
+
+  // 多语言标签
+  const labels = {
+    title: language === 'zh' ? '服务质量看板' : 'Service Quality Board',
+    nps: language === 'zh' ? 'NPS评分' : 'NPS Score',
+    positiveRate: language === 'zh' ? '好评率' : 'Positive Rate',
+    negativeRate: language === 'zh' ? '差评率' : 'Negative Rate',
+    responseTime: language === 'zh' ? '响应时长' : 'Response Time',
+    minutes: language === 'zh' ? '分钟' : 'min'
+  };
 
   return (
     <QualityContainer>
-      <QualityTitle>服务质量看板</QualityTitle>
+      <QualityTitle>{labels.title}</QualityTitle>
 
       <ChartWrapper ref={chartRef} />
 
       <MetricCards>
         <MetricCard>
           <div className="value">{currentStore.nps}</div>
-          <div className="label">NPS评分</div>
+          <div className="label">{labels.nps}</div>
         </MetricCard>
         <MetricCard>
           <div className="value">{currentStore.positiveRate}<span className="unit">%</span></div>
-          <div className="label">好评率</div>
+          <div className="label">{labels.positiveRate}</div>
         </MetricCard>
         <MetricCard>
           <div className="value">{currentStore.negativeRate}<span className="unit">%</span></div>
-          <div className="label">差评率</div>
+          <div className="label">{labels.negativeRate}</div>
         </MetricCard>
         <MetricCard>
-          <div className="value">{currentStore.responseTime}<span className="unit">分钟</span></div>
-          <div className="label">响应时长</div>
+          <div className="value">{currentStore.responseTime}<span className="unit">{labels.minutes}</span></div>
+          <div className="label">{labels.responseTime}</div>
         </MetricCard>
       </MetricCards>
     </QualityContainer>

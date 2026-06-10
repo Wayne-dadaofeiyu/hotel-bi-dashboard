@@ -7,7 +7,7 @@ import ServiceQualityChart from './ServiceQualityChart';
 import BusinessConversionChart from './BusinessConversionChart';
 import StoreEnergyEfficiency from './StoreEnergyEfficiency';
 import { useLanguage } from '../i18n/LanguageContext';
-import { panelTitles, predictionLabels, getStoreName } from '../i18n/translations';
+import { panelTitles, predictionLabels, getStoreName, Language } from '../i18n/translations';
 
 const PanelContainer = styled.div`
   display: flex;
@@ -111,7 +111,7 @@ const DetailItem = styled.div`
 `;
 
 // 服务质量雷达图
-const ServiceRadarChart: React.FC<{ data: { nps: number; positiveRate: number; negativeRate: number; responseTime: number; completionRate: number } }> = ({ data }) => {
+const ServiceRadarChart: React.FC<{ data: { nps: number; positiveRate: number; negativeRate: number; responseTime: number; completionRate: number }; language: Language }> = ({ data, language }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
 
@@ -120,6 +120,11 @@ const ServiceRadarChart: React.FC<{ data: { nps: number; positiveRate: number; n
     if (!chartInstance.current) {
       chartInstance.current = echarts.init(chartRef.current);
     }
+
+    // 根据语言设置雷达图指示器名称
+    const indicatorNames = language === 'zh' 
+      ? ['NPS评分', '好评率', '差评率', '响应时长', '工单完成率']
+      : ['NPS Score', 'Positive Rate', 'Negative Rate', 'Response Time', 'Completion Rate'];
 
     const option = {
       tooltip: {
@@ -130,11 +135,11 @@ const ServiceRadarChart: React.FC<{ data: { nps: number; positiveRate: number; n
       },
       radar: {
         indicator: [
-          { name: 'NPS评分', max: 100 },
-          { name: '好评率', max: 100 },
-          { name: '差评率', max: 1 },
-          { name: '响应时长', max: 5 },
-          { name: '工单完成率', max: 100 }
+          { name: indicatorNames[0], max: 100 },
+          { name: indicatorNames[1], max: 100 },
+          { name: indicatorNames[2], max: 1 },
+          { name: indicatorNames[3], max: 5 },
+          { name: indicatorNames[4], max: 100 }
         ],
         center: ['50%', '55%'],
         radius: '65%',
@@ -158,7 +163,7 @@ const ServiceRadarChart: React.FC<{ data: { nps: number; positiveRate: number; n
         type: 'radar',
         data: [{
           value: [data.nps, data.positiveRate, data.negativeRate * 100, data.responseTime, data.completionRate],
-          name: '服务质量',
+          name: language === 'zh' ? '服务质量' : 'Service Quality',
           symbol: 'circle',
           symbolSize: 4,
           lineStyle: { color: '#00f0ff', width: 2 },
@@ -177,13 +182,13 @@ const ServiceRadarChart: React.FC<{ data: { nps: number; positiveRate: number; n
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [data]);
+  }, [data, language]);
 
   return <div ref={chartRef} style={{ width: '100%', height: '100%' }} />;
 };
 
 // 渠道分布饼图
-const ChannelPieChart: React.FC<{ data: { protocol: number; ota: number; tmc: number; miniapp: number; newMedia: number; other: number } }> = ({ data }) => {
+const ChannelPieChart: React.FC<{ data: { protocol: number; ota: number; tmc: number; miniapp: number; newMedia: number; other: number }; language: Language }> = ({ data, language }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
 
@@ -193,14 +198,24 @@ const ChannelPieChart: React.FC<{ data: { protocol: number; ota: number; tmc: nu
       chartInstance.current = echarts.init(chartRef.current);
     }
 
-    const pieData = [
-      { name: '协议单位', value: data.protocol },
-      { name: 'OTA', value: data.ota },
-      { name: 'TMC商旅', value: data.tmc },
-      { name: '小程序', value: data.miniapp },
-      { name: '新媒体', value: data.newMedia },
-      { name: '其他', value: data.other }
-    ];
+    // 根据语言设置饼图数据名称
+    const pieData = language === 'zh' 
+      ? [
+          { name: '协议单位', value: data.protocol },
+          { name: 'OTA', value: data.ota },
+          { name: 'TMC商旅', value: data.tmc },
+          { name: '小程序', value: data.miniapp },
+          { name: '新媒体', value: data.newMedia },
+          { name: '其他', value: data.other }
+        ]
+      : [
+          { name: 'Corporate', value: data.protocol },
+          { name: 'OTA', value: data.ota },
+          { name: 'TMC', value: data.tmc },
+          { name: 'Mini App', value: data.miniapp },
+          { name: 'New Media', value: data.newMedia },
+          { name: 'Other', value: data.other }
+        ];
 
     const option = {
       tooltip: {
@@ -243,7 +258,7 @@ const ChannelPieChart: React.FC<{ data: { protocol: number; ota: number; tmc: nu
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [data]);
+  }, [data, language]);
 
   return <div ref={chartRef} style={{ width: '100%', height: '100%' }} />;
 };

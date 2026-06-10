@@ -182,14 +182,14 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 // ==================== 语言 Provider ====================
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // 从 localStorage 读取语言设置，默认中文
+  // 从 localStorage 读取语言设置，默认英文
   const [language, setLanguageState] = useState<Language>(() => {
     // 检查localStorage是否可用（服务端渲染时不可用）
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
-      return 'zh';
+      return 'en';
     }
     const saved = localStorage.getItem('hotel-bi-language');
-    return (saved === 'en' ? 'en' : 'zh') as Language;
+    return (saved === 'zh' ? 'zh' : 'en') as Language;
   });
 
   // 设置语言并保存到 localStorage

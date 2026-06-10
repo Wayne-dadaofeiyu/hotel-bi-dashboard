@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getStoreName } from '../i18n/translations';
 
 const Container = styled.div`
   background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(26, 31, 58, 0.8) 100%);
@@ -95,6 +97,7 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
+  const { language } = useLanguage();
 
   const currentData = useMemo(() => {
     return energyEfficiency.find(item => item.storeName === selectedStore.storeName) || energyEfficiency[0];
@@ -104,6 +107,30 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
     return energyEfficiency.findIndex(item => item.storeName === selectedStore.storeName);
   }, [energyEfficiency, selectedStore.storeName]);
 
+  // 多语言标签
+  const labels = {
+    title: language === 'zh' ? '⚡ 单店能耗&人效' : '⚡ Energy & Efficiency',
+    dailyEnergy: language === 'zh' ? '今日能耗' : 'Daily Energy',
+    energyPerRoom: language === 'zh' ? '单位客房能耗' : 'Energy/Room',
+    laborCostRatio: language === 'zh' ? '人力成本占比' : 'Labor Cost Ratio',
+    efficiencyPerPerson: language === 'zh' ? '人均人效' : 'Efficiency/Person',
+    // 图表legend
+    chartLegend: {
+      dailyEnergy: language === 'zh' ? '今日能耗' : 'Daily Energy',
+      energyPerRoom: language === 'zh' ? '单位客房能耗' : 'Energy/Room',
+      laborCostRatio: language === 'zh' ? '人力成本占比' : 'Labor Cost %',
+      efficiencyPerPerson: language === 'zh' ? '人均人效' : 'Efficiency'
+    },
+    // 单位
+    unitWan: language === 'zh' ? '万' : 'K',
+    unitYuanRoom: language === 'zh' ? '元/间' : 'CNY/room',
+    unitYuanPerson: language === 'zh' ? '元/人' : 'CNY/person',
+    // Y轴名称
+    yAxisEnergy: language === 'zh' ? '能耗(万)' : 'Energy(K)',
+    yAxisRatio: language === 'zh' ? '占比(%)' : 'Ratio(%)',
+    yAxisEfficiency: language === 'zh' ? '人效(元)' : 'Efficiency'
+  };
+
   useEffect(() => {
     if (!chartRef.current) return;
     
@@ -111,7 +138,11 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
       chartInstance.current = echarts.init(chartRef.current);
     }
 
-    const storeNames = energyEfficiency.map(item => item.storeName.replace('店', ''));
+    // 门店名称（多语言）
+    const storeNames = energyEfficiency.map(item => {
+      const shortName = item.storeName.replace('店', '');
+      return language === 'zh' ? shortName : getStoreName(item.storeName, language).replace(' Hotel', '');
+    });
     
     const option = {
       tooltip: {
@@ -126,7 +157,12 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
         }
       },
       legend: {
-        data: ['今日能耗', '单位客房能耗', '人力成本占比', '人均人效'],
+        data: [
+          labels.chartLegend.dailyEnergy,
+          labels.chartLegend.energyPerRoom,
+          labels.chartLegend.laborCostRatio,
+          labels.chartLegend.efficiencyPerPerson
+        ],
         top: 0,
         right: 0,
         textStyle: {
@@ -158,7 +194,7 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
       yAxis: [
         {
           type: 'value',
-          name: '能耗(万)',
+          name: labels.yAxisEnergy,
           nameTextStyle: { color: 'rgba(255, 255, 255, 0.5)', fontSize: 8 },
           min: 0,
           max: 1.5,
@@ -172,7 +208,7 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
         },
         {
           type: 'value',
-          name: '占比(%)',
+          name: labels.yAxisRatio,
           nameTextStyle: { color: 'rgba(255, 255, 255, 0.5)', fontSize: 8 },
           min: 16,
           max: 20,
@@ -186,7 +222,7 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
         },
         {
           type: 'value',
-          name: '人效(元)',
+          name: labels.yAxisEfficiency,
           nameTextStyle: { color: 'rgba(255, 255, 255, 0.5)', fontSize: 8 },
           min: 600,
           max: 680,
@@ -201,7 +237,7 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
       ],
       series: [
         {
-          name: '今日能耗',
+          name: labels.chartLegend.dailyEnergy,
           type: 'line',
           yAxisIndex: 0,
           data: energyEfficiency.map((item, index) => ({
@@ -218,7 +254,7 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
           smooth: true
         },
         {
-          name: '单位客房能耗',
+          name: labels.chartLegend.energyPerRoom,
           type: 'line',
           yAxisIndex: 0,
           data: energyEfficiency.map((item, index) => ({
@@ -235,7 +271,7 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
           smooth: true
         },
         {
-          name: '人力成本占比',
+          name: labels.chartLegend.laborCostRatio,
           type: 'line',
           yAxisIndex: 1,
           data: energyEfficiency.map((item, index) => ({
@@ -252,7 +288,7 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
           smooth: true
         },
         {
-          name: '人均人效',
+          name: labels.chartLegend.efficiencyPerPerson,
           type: 'line',
           yAxisIndex: 2,
           data: energyEfficiency.map((item, index) => ({
@@ -276,40 +312,40 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [energyEfficiency, currentIndex]);
+  }, [energyEfficiency, currentIndex, language, labels]);
 
   return (
     <Container>
-      <Title>⚡ 单店能耗&人效</Title>
+      <Title>{labels.title}</Title>
       <ChartWrapper ref={chartRef} />
       <MetricCards>
         <MetricCard>
           <div className="value red">
             {currentData.dailyEnergyCost}
-            <span className="unit">万</span>
+            <span className="unit">{labels.unitWan}</span>
           </div>
-          <div className="label">今日能耗</div>
+          <div className="label">{labels.dailyEnergy}</div>
         </MetricCard>
         <MetricCard>
           <div className="value yellow">
             {currentData.energyPerRoom}
-            <span className="unit">元/间</span>
+            <span className="unit">{labels.unitYuanRoom}</span>
           </div>
-          <div className="label">单位客房能耗</div>
+          <div className="label">{labels.energyPerRoom}</div>
         </MetricCard>
         <MetricCard>
           <div className="value green">
             {currentData.laborCostRatio}
             <span className="unit">%</span>
           </div>
-          <div className="label">人力成本占比</div>
+          <div className="label">{labels.laborCostRatio}</div>
         </MetricCard>
         <MetricCard>
           <div className="value">
             {currentData.efficiencyPerPerson}
-            <span className="unit">元/人</span>
+            <span className="unit">{labels.unitYuanPerson}</span>
           </div>
-          <div className="label">人均人效</div>
+          <div className="label">{labels.efficiencyPerPerson}</div>
         </MetricCard>
       </MetricCards>
     </Container>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getStoreName } from '../i18n/translations';
 
 const MonitorContainer = styled.div`
   background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(26, 31, 58, 0.8) 100%);
@@ -223,6 +225,7 @@ const RoomStatusMonitor: React.FC<RoomStatusMonitorProps> = ({
   roomStatus,
   selectedStore
 }) => {
+  const { language, t } = useLanguage();
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set(['occupied']));
 
   // 获取当前门店数据
@@ -248,67 +251,86 @@ const RoomStatusMonitor: React.FC<RoomStatusMonitorProps> = ({
     });
   };
 
-  // 房态数据
+  // 多语言标签
+  const labels = {
+    title: language === 'zh' ? '实时房态监控' : 'Real-time Room Status',
+    totalRooms: language === 'zh' ? '总房量' : 'Total Rooms',
+    roomsUnit: language === 'zh' ? '间' : 'rooms',
+    groupUnit: language === 'zh' ? '组' : 'groups',
+    roomStatusType: language === 'zh' ? '房态类型' : 'Room Status',
+    quantity: language === 'zh' ? '数量' : 'Quantity',
+    percentage: language === 'zh' ? '占比' : 'Percentage',
+    // 房态类型
+    available: language === 'zh' ? '可售房' : 'Available',
+    occupied: language === 'zh' ? '在住房' : 'Occupied',
+    longTerm: language === 'zh' ? '├ 长租' : '├ Long-term',
+    shortTerm: language === 'zh' ? '└ 短租' : '└ Short-term',
+    dirty: language === 'zh' ? '脏房' : 'Dirty',
+    arriving: language === 'zh' ? '预抵' : 'Arriving',
+    departing: language === 'zh' ? '预离' : 'Departing'
+  };
+
+  // 房态数据（使用多语言）
   const statusData = [
     {
       id: 'available',
-      type: '可售房',
+      type: labels.available,
       value: currentStore.available,
       color: STATUS_COLORS.available,
       expandable: false
     },
     {
       id: 'occupied',
-      type: '在住房',
+      type: labels.occupied,
       value: currentStore.occupied.total,
       color: STATUS_COLORS.occupied,
       expandable: true,
       subItems: [
-        { type: '├ 长租', value: currentStore.occupied.longTerm, color: STATUS_COLORS.longTerm },
-        { type: '└ 短租', value: currentStore.occupied.shortTerm, color: STATUS_COLORS.shortTerm }
+        { type: labels.longTerm, value: currentStore.occupied.longTerm, color: STATUS_COLORS.longTerm },
+        { type: labels.shortTerm, value: currentStore.occupied.shortTerm, color: STATUS_COLORS.shortTerm }
       ]
     },
     {
       id: 'dirty',
-      type: '脏房',
+      type: labels.dirty,
       value: currentStore.dirty,
       color: STATUS_COLORS.dirty,
       expandable: false
     },
     {
       id: 'arriving',
-      type: '预抵',
+      type: labels.arriving,
       value: currentStore.arriving,
       color: STATUS_COLORS.arriving,
-      unit: '组',
+      unit: labels.groupUnit,
       expandable: false
     },
     {
       id: 'departing',
-      type: '预离',
+      type: labels.departing,
       value: currentStore.departing,
       color: STATUS_COLORS.departing,
-      unit: '组',
+      unit: labels.groupUnit,
       expandable: false
     }
   ];
 
   return (
     <MonitorContainer>
-      <MonitorTitle>实时房态监控</MonitorTitle>
+      <MonitorTitle>{labels.title}</MonitorTitle>
       
       <StoreInfo>
-        <span className="store-name">{currentStore.storeName}</span>
-        <span className="total-rooms">总房量: {totalRooms}间</span>
+        <span className="store-name">{getStoreName(currentStore.storeName, language)}</span>
+        <span className="total-rooms">{labels.totalRooms}: {totalRooms}{labels.roomsUnit}</span>
       </StoreInfo>
       
       <TableWrapper>
         <StatusTable>
           <TableHeader>
             <tr>
-              <th>房态类型</th>
-              <th>数量</th>
-              <th>占比</th>
+              <th>{labels.roomStatusType}</th>
+              <th>{labels.quantity}</th>
+              <th>{labels.percentage}</th>
             </tr>
           </TableHeader>
           <TableBody>
@@ -328,7 +350,7 @@ const RoomStatusMonitor: React.FC<RoomStatusMonitorProps> = ({
                   <td>
                     <ValueCell>
                       <span className="number">{item.value}</span>
-                      <span className="unit">{item.unit || '间'}</span>
+                      <span className="unit">{item.unit || labels.roomsUnit}</span>
                     </ValueCell>
                   </td>
                   <td>
@@ -337,13 +359,13 @@ const RoomStatusMonitor: React.FC<RoomStatusMonitorProps> = ({
                         <div 
                           className="bar-fill"
                           style={{ 
-                            width: item.unit === '组' ? '0%' : `${calculatePercentage(item.value)}%`,
+                            width: item.unit === labels.groupUnit ? '0%' : `${calculatePercentage(item.value)}%`,
                             background: item.color 
                           }}
                         />
                       </div>
                       <span className="percentage">
-                        {item.unit === '组' ? '-' : `${calculatePercentage(item.value)}%`}
+                        {item.unit === labels.groupUnit ? '-' : `${calculatePercentage(item.value)}%`}
                       </span>
                     </PercentageBar>
                   </td>
@@ -361,7 +383,7 @@ const RoomStatusMonitor: React.FC<RoomStatusMonitorProps> = ({
                     <td>
                       <ValueCell>
                         <span className="number">{sub.value}</span>
-                        <span className="unit">间</span>
+                        <span className="unit">{labels.roomsUnit}</span>
                       </ValueCell>
                     </td>
                     <td>
