@@ -143,10 +143,24 @@ const translationKeys: Record<string, BilingualLabel> = {
   roomCount: { zh: '房量', en: 'Room Count' },
   
   // 预警
+  'warning.realTimeWarning': { zh: '实时异常预警', en: 'Real-time Alerts' },
+  'warning.lowOccupancy': { zh: '低入住时段预警', en: 'Low Occupancy Alert' },
+  'warning.energyAnomaly': { zh: '能耗异常', en: 'Energy Anomaly' },
+  'warning.complaintTimeout': { zh: '客诉超时', en: 'Complaint Timeout' },
+  'warning.inventoryWarning': { zh: '库存预警', en: 'Inventory Warning' },
   lowOccupancy: { zh: '低入住时段', en: 'Low Occupancy' },
   energyAnomaly: { zh: '能耗异常', en: 'Energy Anomaly' },
   complaintTimeout: { zh: '客诉超时', en: 'Complaint Timeout' },
   inventoryWarning: { zh: '库存预警', en: 'Inventory Warning' },
+  
+  // AI预测
+  'ai.title': { zh: 'AI经营预测', en: 'AI Business Prediction' },
+  'ai.avg30': { zh: '30天平均', en: '30-Day Avg' },
+  'ai.weekend': { zh: '周末', en: 'Weekend' },
+  'ai.weekday': { zh: '工作日', en: 'Weekday' },
+  'ai.revenueGrowth': { zh: '营收环比', en: 'Revenue MoM' },
+  'ai.clusterAvg': { zh: '集群平均', en: 'Cluster Avg' },
+  'ai.currentStore': { zh: '当前门店', en: 'Current Store' },
   
   // 时间
   weekdays: { zh: '工作日', en: 'Weekdays' },

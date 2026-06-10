@@ -407,23 +407,12 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
 
   const overall = safePrediction.overall;
 
-  // 多语言标签
-  const labels = {
-    title: language === 'zh' ? 'AI经营预测' : 'AI Business Prediction',
-    avg30: language === 'zh' ? '30天平均' : '30-Day Avg',
-    weekend: language === 'zh' ? '周末' : 'Weekend',
-    weekday: language === 'zh' ? '工作日' : 'Weekday',
-    revenueGrowth: language === 'zh' ? '营收环比' : 'Revenue MoM',
-    weekendLabel: language === 'zh' ? '周末:' : 'Weekend:',
-    weekdayLabel: language === 'zh' ? '工作日:' : 'Weekday:',
-  };
-
   return (
     <Container>
       <Header>
         <Title>
           <span className="icon">🔮</span>
-          {labels.title}
+          {t('ai.title')}
         </Title>
         <StoreTag>
           {getStoreName(selectedStore?.storeName || '')}: {
@@ -437,19 +426,19 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
       {/* 核心指标展示 */}
       <MetricsRow>
         <MetricItem>
-          <span className="label">{labels.avg30}</span>
+          <span className="label">{t('ai.avg30')}</span>
           <span className="value">{overall.future30DaysOccupancy}<span className="unit">%</span></span>
         </MetricItem>
         <MetricItem>
-          <span className="label">{labels.weekend}</span>
+          <span className="label">{t('ai.weekend')}</span>
           <span className="value yellow">{overall.weekendOccupancy}<span className="unit">%</span></span>
         </MetricItem>
         <MetricItem>
-          <span className="label">{labels.weekday}</span>
+          <span className="label">{t('ai.weekday')}</span>
           <span className="value blue">{overall.weekdayOccupancy}<span className="unit">%</span></span>
         </MetricItem>
         <MetricItem>
-          <span className="label">{labels.revenueGrowth}</span>
+          <span className="label">{t('ai.revenueGrowth')}</span>
           <span className="value">+{overall.revenuePredictionGrowth}<span className="unit">%</span></span>
         </MetricItem>
       </MetricsRow>
@@ -459,11 +448,11 @@ const AIPredictionChart: React.FC<AIPredictionChartProps> = ({
       {currentSuggestion && (
         <SuggestionBar>
           <div className="item">
-            <span className="label">{labels.weekendLabel}</span>
+            <span className="label">{language === 'zh' ? '周末:' : 'Weekend:'}</span>
             <span className="value">{currentSuggestion.weekend}</span>
           </div>
           <div className="item">
-            <span className="label">{labels.weekdayLabel}</span>
+            <span className="label">{language === 'zh' ? '工作日:' : 'Weekday:'}</span>
             <span className="value">{currentSuggestion.weekday}</span>
           </div>
         </SuggestionBar>
