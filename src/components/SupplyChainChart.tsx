@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const ChartContainer = styled.div`
   height: 100%;
@@ -82,37 +83,40 @@ interface SupplyChainChartProps {
   };
 }
 
-// 方案中的真实数据
-const defaultData = {
-  linenWearRate: [
-    { storeName: '喜来登店', value: 1.5 },
-    { storeName: '机场店', value: 1.6 },
-    { storeName: '人民路店', value: 1.5 },
-    { storeName: '杨家坪店', value: 1.7 },
-    { storeName: '万科里店', value: 1.8 },
-    { storeName: '国汇店', value: 1.8 }
-  ],
-  energyCost: [
-    { storeName: '喜来登店', value: 1.35 },
-    { storeName: '机场店', value: 1.28 },
-    { storeName: '人民路店', value: 1.25 },
-    { storeName: '杨家坪店', value: 1.22 },
-    { storeName: '万科里店', value: 1.18 },
-    { storeName: '国汇店', value: 1.15 }
-  ],
-  avgLinenWearRate: 1.6,
-  linenWearRateYoy: -41,
-  avgEnergyCost: 1.24,
-  energyCostYoy: -12.1,
-  foodProcurementYoy: -8.3,
-  inventoryTurnoverDays: 10.3
-};
-
-const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData }) => {
+const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data }) => {
   const linenChartRef = useRef<HTMLDivElement>(null);
   const linenChartInstance = useRef<echarts.ECharts | null>(null);
   const energyChartRef = useRef<HTMLDivElement>(null);
   const energyChartInstance = useRef<echarts.ECharts | null>(null);
+  const { t, language } = useLanguage();
+
+  // 方案中的真实数据
+  const defaultData = {
+    linenWearRate: [
+      { storeName: '喜来登店', value: 1.5 },
+      { storeName: '机场店', value: 1.6 },
+      { storeName: '人民路店', value: 1.5 },
+      { storeName: '杨家坪店', value: 1.7 },
+      { storeName: '万科里店', value: 1.8 },
+      { storeName: '国汇店', value: 1.8 }
+    ],
+    energyCost: [
+      { storeName: '喜来登店', value: 1.35 },
+      { storeName: '机场店', value: 1.28 },
+      { storeName: '人民路店', value: 1.25 },
+      { storeName: '杨家坪店', value: 1.22 },
+      { storeName: '万科里店', value: 1.18 },
+      { storeName: '国汇店', value: 1.15 }
+    ],
+    avgLinenWearRate: 1.6,
+    linenWearRateYoy: -41,
+    avgEnergyCost: 1.24,
+    energyCostYoy: -12.1,
+    foodProcurementYoy: -8.3,
+    inventoryTurnoverDays: 10.3
+  };
+
+  const chartData = data || defaultData;
 
   // 布草损耗率图表
   useEffect(() => {
@@ -122,8 +126,10 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
       linenChartInstance.current = echarts.init(linenChartRef.current);
     }
 
-    const storeNames = data.linenWearRate.map(item => item.storeName.replace('店', ''));
-    const values = data.linenWearRate.map(item => item.value);
+    const storeNames = chartData.linenWearRate.map(item => item.storeName.replace('店', ''));
+    const values = chartData.linenWearRate.map(item => item.value);
+
+    const avgLabel = language === 'en' ? 'Avg' : '均值';
 
     const option = {
       tooltip: {
@@ -179,7 +185,7 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
           label: {
             show: true,
             position: 'end',
-            formatter: `均值: ${data.avgLinenWearRate}%`,
+            formatter: `${avgLabel}: ${chartData.avgLinenWearRate}%`,
             color: 'rgba(255, 255, 255, 0.5)',
             fontSize: 8
           },
@@ -188,7 +194,7 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
             type: 'dashed' as const,
             width: 1
           },
-          data: [{ yAxis: data.avgLinenWearRate }]
+          data: [{ yAxis: chartData.avgLinenWearRate }]
         }
       }]
     };
@@ -197,7 +203,7 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
     const handleResize = () => linenChartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [data]);
+  }, [chartData, language]);
 
   // 单店月均能耗图表
   useEffect(() => {
@@ -207,8 +213,11 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
       energyChartInstance.current = echarts.init(energyChartRef.current);
     }
 
-    const storeNames = data.energyCost.map(item => item.storeName.replace('店', ''));
-    const values = data.energyCost.map(item => item.value);
+    const storeNames = chartData.energyCost.map(item => item.storeName.replace('店', ''));
+    const values = chartData.energyCost.map(item => item.value);
+
+    const avgLabel = language === 'en' ? 'Avg' : '均值';
+    const unitLabel = language === 'en' ? '' : '万';
 
     const option = {
       tooltip: {
@@ -217,7 +226,7 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
         borderColor: '#00f0ff',
         borderWidth: 1,
         textStyle: { color: '#ffffff', fontSize: 10 },
-        formatter: '{b}: {c}万'
+        formatter: language === 'en' ? '{b}: {c}' : '{b}: {c}万'
       },
       grid: {
         left: '18%',
@@ -256,7 +265,7 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
           position: 'top',
           color: '#6bcb77',
           fontSize: 8,
-          formatter: '{c}万'
+          formatter: language === 'en' ? '{c}' : '{c}万'
         },
         markLine: {
           silent: true,
@@ -264,7 +273,7 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
           label: {
             show: true,
             position: 'end',
-            formatter: `均值: ${data.avgEnergyCost}万`,
+            formatter: `${avgLabel}: ${chartData.avgEnergyCost}${unitLabel}`,
             color: 'rgba(255, 255, 255, 0.5)',
             fontSize: 8
           },
@@ -273,7 +282,7 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
             type: 'dashed' as const,
             width: 1
           },
-          data: [{ yAxis: data.avgEnergyCost }]
+          data: [{ yAxis: chartData.avgEnergyCost }]
         }
       }]
     };
@@ -282,32 +291,35 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data = defaultData 
     const handleResize = () => energyChartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [data]);
+  }, [chartData, language]);
+
+  const yoyLabel = language === 'en' ? 'YoY' : '同比';
+  const daysLabel = language === 'en' ? 'days' : '天';
 
   return (
     <ChartContainer>
-      <ChartTitle>共享供应链管控</ChartTitle>
+      <ChartTitle>{t('supplyChainControl')}</ChartTitle>
       
       <ChartsSection>
         <ChartBox>
-          <div className="subtitle">布草损耗率（同比{data.linenWearRateYoy}%）</div>
+          <div className="subtitle">{t('linenWearRate')}（{yoyLabel}{chartData.linenWearRateYoy}%）</div>
           <div className="chart" ref={linenChartRef} />
         </ChartBox>
         
         <ChartBox>
-          <div className="subtitle">单店月均能耗（同比{data.energyCostYoy}%）</div>
+          <div className="subtitle">{t('monthlyEnergyCost')}（{yoyLabel}{chartData.energyCostYoy}%）</div>
           <div className="chart" ref={energyChartRef} />
         </ChartBox>
       </ChartsSection>
       
       <SummaryInfo>
         <div className="item">
-          <span className="label">食材采购同比</span>
-          <span className="value">{data.foodProcurementYoy}%</span>
+          <span className="label">{t('foodProcurementYoY')}</span>
+          <span className="value">{chartData.foodProcurementYoy}%</span>
         </div>
         <div className="item">
-          <span className="label">库存周转</span>
-          <span className="value">{data.inventoryTurnoverDays}天</span>
+          <span className="label">{t('inventoryTurnover')}</span>
+          <span className="value">{chartData.inventoryTurnoverDays}{daysLabel}</span>
         </div>
       </SummaryInfo>
     </ChartContainer>

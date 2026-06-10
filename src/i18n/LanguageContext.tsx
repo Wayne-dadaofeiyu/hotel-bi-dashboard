@@ -118,6 +118,30 @@ const translationKeys: Record<string, BilingualLabel> = {
   foodProcurement: { zh: '食材采购', en: 'Food Procurement' },
   inventoryTurnover: { zh: '库存周转', en: 'Inventory Turnover' },
   
+  // 新增：业绩矩阵、会员飞轮、营收结构、供应链
+  storePerformanceMatrix: { zh: '6店业绩矩阵', en: '6-Store Performance Matrix' },
+  memberFlywheel: { zh: '全域会员飞轮', en: 'Member Flywheel' },
+  revenueStructure: { zh: '全业态营收结构', en: 'Revenue Structure' },
+  supplyChainControl: { zh: '共享供应链管控', en: 'Supply Chain Control' },
+  linenWearRate: { zh: '布草损耗率', en: 'Linen Wear Rate' },
+  monthlyEnergyCost: { zh: '单店月均能耗', en: 'Monthly Energy Cost' },
+  foodProcurementYoY: { zh: '食材采购同比', en: 'Food Procurement YoY' },
+  businessRevenue: { zh: '业态营收', en: 'Business Revenue' },
+  roomBreakdown: { zh: '客房细分', en: 'Room Breakdown' },
+  businessDifference: { zh: '业态差异', en: 'Business Difference' },
+  
+  // 会员相关
+  totalMembers: { zh: '会员总规模', en: 'Total Members' },
+  monthlyNewMembers: { zh: '本月新增', en: 'New This Month' },
+  crossStoreRepurchase: { zh: '跨店复购率', en: 'Cross-Store Repurchase' },
+  memberConsumptionRatio: { zh: '会员消费占比', en: 'Member Consumption Ratio' },
+  highValueMembers: { zh: '高价值会员', en: 'High-Value Members' },
+  memberTrend: { zh: '会员增长趋势', en: 'Member Trend' },
+  memberConsumptionByStore: { zh: '6店会员消费占比', en: 'Member Consumption by Store' },
+  
+  // 房量
+  roomCount: { zh: '房量', en: 'Room Count' },
+  
   // 预警
   lowOccupancy: { zh: '低入住时段', en: 'Low Occupancy' },
   energyAnomaly: { zh: '能耗异常', en: 'Energy Anomaly' },

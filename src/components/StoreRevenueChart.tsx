@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const ChartContainer = styled.div`
   background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(26, 31, 58, 0.8) 100%);
@@ -61,6 +62,7 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -93,6 +95,13 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
         },
         formatter: (params: any) => {
           const data = sortedData[params[0].dataIndex];
+          const roomCountLabel = t('roomCount');
+          const occLabel = t('occupancyRate');
+          const revparLabel = t('revpar');
+          const gopLabel = t('gopMargin');
+          if (language === 'en') {
+            return `${data.storeName}<br/>${roomCountLabel}: ${data.roomCount}<br/>${occLabel}: ${data.occupancy}%<br/>${revparLabel}: ${data.revPAR} CNY<br/>${gopLabel}: ${data.gopRate}%`;
+          }
           return `${data.storeName}<br/>房量: ${data.roomCount}间<br/>入住率: ${data.occupancy}%<br/>RevPAR: ${data.revPAR}元<br/>GOP率: ${data.gopRate}%`;
         }
       },
@@ -104,7 +113,7 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
       },
       xAxis: {
         type: 'value',
-        name: '营收(万元)',
+        name: language === 'en' ? 'Revenue (10K CNY)' : '营收(万元)',
         nameTextStyle: {
           color: 'rgba(255, 255, 255, 0.5)',
           fontSize: 9
@@ -144,7 +153,7 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
       },
       series: [
         {
-          name: '营收',
+          name: t('revenue'),
           type: 'bar',
           data: revenues,
           barWidth: 16,
@@ -160,7 +169,7 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
             position: 'right',
             color: '#00f0ff',
             fontSize: 10,
-            formatter: '{c}万'
+            formatter: language === 'en' ? '{c}' : '{c}万'
           },
           markLine: {
             silent: true,
@@ -168,7 +177,7 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
             label: {
               show: true,
               position: 'end',
-              formatter: '均值: 2.42万',
+              formatter: language === 'en' ? `Avg: ${clusterAvgRevenue}` : `均值: ${clusterAvgRevenue}万`,
               color: 'rgba(255, 255, 255, 0.5)',
               fontSize: 8
             },
@@ -198,11 +207,11 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
     return () => {
       window.removeEventListener('resize', handleResize);
     };
-  }, [storeData, clusterAvgRevenue]);
+  }, [storeData, clusterAvgRevenue, t, language]);
 
   return (
     <ChartContainer>
-      <ChartTitle>📊 6店业绩矩阵</ChartTitle>
+      <ChartTitle>📊 {t('storePerformanceMatrix')}</ChartTitle>
       <ChartWrapper ref={chartRef} />
     </ChartContainer>
   );

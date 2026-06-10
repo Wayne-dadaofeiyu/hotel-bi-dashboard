@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const ChartContainer = styled.div`
   height: 100%;
@@ -46,24 +47,41 @@ interface RevenueStructureChartProps {
   };
 }
 
-// 方案中的真实数据
-const defaultData = {
-  outer: [
-    { name: '客房', value: 58.5, color: '#4d96ff' },
-    { name: '早餐', value: 1.8, color: '#ffd93d' },
-    { name: '西餐', value: 10.6, color: '#6bcb77' },
-    { name: '水疗', value: 23.5, color: '#9b5de5' },
-    { name: '会议', value: 5.6, color: '#ff6b6b' }
-  ],
-  inner: [
-    { name: '客房-长租', value: 20.1, color: '#4d96ff' },
-    { name: '客房-短租', value: 38.4, color: '#82caff' }
-  ]
-};
-
-const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = defaultData }) => {
+const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
+  const { t, language } = useLanguage();
+
+  // 翻译业态名称
+  const translateBusinessName = (name: string): string => {
+    const translations: Record<string, { zh: string; en: string }> = {
+      '客房': { zh: '客房', en: 'Room' },
+      '早餐': { zh: '早餐', en: 'Breakfast' },
+      '西餐': { zh: '西餐', en: 'Western Dining' },
+      '水疗': { zh: '水疗', en: 'Spa' },
+      '会议': { zh: '会议', en: 'Conference' },
+      '客房-长租': { zh: '客房-长租', en: 'Room-Long Term' },
+      '客房-短租': { zh: '客房-短租', en: 'Room-Short Term' }
+    };
+    return translations[name]?.[language] || name;
+  };
+
+  // 方案中的真实数据
+  const defaultData = {
+    outer: [
+      { name: '客房', value: 58.5, color: '#4d96ff' },
+      { name: '早餐', value: 1.8, color: '#ffd93d' },
+      { name: '西餐', value: 10.6, color: '#6bcb77' },
+      { name: '水疗', value: 23.5, color: '#9b5de5' },
+      { name: '会议', value: 5.6, color: '#ff6b6b' }
+    ],
+    inner: [
+      { name: '客房-长租', value: 20.1, color: '#4d96ff' },
+      { name: '客房-短租', value: 38.4, color: '#82caff' }
+    ]
+  };
+
+  const chartData = data || defaultData;
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -71,6 +89,16 @@ const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = de
     if (!chartInstance.current) {
       chartInstance.current = echarts.init(chartRef.current);
     }
+
+    // 翻译数据名称
+    const translatedOuter = chartData.outer.map(item => ({
+      ...item,
+      name: translateBusinessName(item.name)
+    }));
+    const translatedInner = chartData.inner.map(item => ({
+      ...item,
+      name: translateBusinessName(item.name)
+    }));
 
     const option = {
       tooltip: {
@@ -98,7 +126,7 @@ const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = de
           itemWidth: 8,
           itemHeight: 8,
           itemGap: 4,
-          data: data.outer.map(item => item.name)
+          data: translatedOuter.map(item => item.name)
         },
         {
           orient: 'vertical',
@@ -111,13 +139,13 @@ const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = de
           itemWidth: 8,
           itemHeight: 8,
           itemGap: 4,
-          data: data.inner.map(item => item.name)
+          data: translatedInner.map(item => item.name)
         }
       ],
       series: [
         // 外层饼图 - 业态分布
         {
-          name: '业态营收',
+          name: t('businessRevenue'),
           type: 'pie',
           radius: ['40%', '60%'],
           center: ['32%', '50%'],
@@ -155,7 +183,7 @@ const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = de
               shadowColor: 'rgba(0, 240, 255, 0.5)'
             }
           },
-          data: data.outer.map(item => ({
+          data: translatedOuter.map(item => ({
             value: item.value,
             name: item.name,
             itemStyle: {
@@ -165,7 +193,7 @@ const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = de
         },
         // 内层饼图 - 客房细分
         {
-          name: '客房细分',
+          name: t('roomBreakdown'),
           type: 'pie',
           radius: ['20%', '38%'],
           center: ['32%', '50%'],
@@ -203,7 +231,7 @@ const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = de
               shadowColor: 'rgba(0, 240, 255, 0.5)'
             }
           },
-          data: data.inner.map(item => ({
+          data: translatedInner.map(item => ({
             value: item.value,
             name: item.name,
             itemStyle: {
@@ -225,15 +253,19 @@ const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data = de
     return () => {
       window.removeEventListener('resize', handleResize);
     };
-  }, [data]);
+  }, [chartData, t, language]);
+
+  const businessNoteText = language === 'en' 
+    ? 'Sheraton/Airport/Renmin Road (Western Dining+Spa+Conference) | Yangjiaping/Vanke (Western Dining+Conference) | Guohui (Breakfast only)'
+    : '喜来登/机场/人民路（西餐+水疗+会议）｜杨家坪/万科里（西餐+会议）｜国汇（仅早餐）';
 
   return (
     <ChartContainer>
-      <ChartTitle>全业态营收结构</ChartTitle>
+      <ChartTitle>{t('revenueStructure')}</ChartTitle>
       <ChartWrapper ref={chartRef} />
       <BusinessNote>
-        <span className="highlight">业态差异：</span>
-        喜来登/机场/人民路（西餐+水疗+会议）｜杨家坪/万科里（西餐+会议）｜国汇（仅早餐）
+        <span className="highlight">{t('businessDifference')}：</span>
+        {businessNoteText}
       </BusinessNote>
     </ChartContainer>
   );

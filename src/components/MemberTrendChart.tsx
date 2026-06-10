@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const ChartContainer = styled.div`
   height: 100%;
@@ -113,6 +114,7 @@ const MemberTrendChart: React.FC<MemberTrendChartProps> = ({
   const mainChartInstance = useRef<echarts.ECharts | null>(null);
   const smallChartRef = useRef<HTMLDivElement>(null);
   const smallChartInstance = useRef<echarts.ECharts | null>(null);
+  const { t, language } = useLanguage();
 
   // 主图表 - 会员增长趋势
   useEffect(() => {
@@ -124,6 +126,11 @@ const MemberTrendChart: React.FC<MemberTrendChartProps> = ({
 
     const dates = memberTrendData.map(item => item.date);
     const values = memberTrendData.map(item => item.totalMembers);
+
+    const yAxisName = language === 'en' ? 'Members (K)' : '会员数(万)';
+    const totalLabel = language === 'en' ? 'Total Members' : '会员总数';
+    const newLabel = language === 'en' ? 'New Today' : '日新增';
+    const unitLabel = language === 'en' ? 'K' : '万';
 
     const option = {
       tooltip: {
@@ -137,7 +144,7 @@ const MemberTrendChart: React.FC<MemberTrendChartProps> = ({
         },
         formatter: (params: any) => {
           const data = memberTrendData[params[0].dataIndex];
-          return `${params[0].axisValue}<br/>会员总数: ${data.totalMembers}万<br/>日新增: ${data.dailyNew}人`;
+          return `${params[0].axisValue}<br/>${totalLabel}: ${data.totalMembers}${unitLabel}<br/>${newLabel}: ${data.dailyNew}`;
         }
       },
       grid: {
@@ -165,7 +172,7 @@ const MemberTrendChart: React.FC<MemberTrendChartProps> = ({
       },
       yAxis: {
         type: 'value',
-        name: '会员数(万)',
+        name: yAxisName,
         nameTextStyle: {
           color: 'rgba(255, 255, 255, 0.5)',
           fontSize: 9
@@ -218,7 +225,7 @@ const MemberTrendChart: React.FC<MemberTrendChartProps> = ({
     return () => {
       window.removeEventListener('resize', handleResize);
     };
-  }, [memberTrendData]);
+  }, [memberTrendData, language]);
 
   // 小图表 - 6店会员消费占比
   useEffect(() => {
@@ -313,33 +320,36 @@ const MemberTrendChart: React.FC<MemberTrendChartProps> = ({
     };
   }, [memberConsumptionByStore]);
 
+  const unitWan = language === 'en' ? 'K' : '万人';
+  const unitPercent = '%';
+
   return (
     <ChartContainer>
-      <ChartTitle>全域会员飞轮</ChartTitle>
+      <ChartTitle>{t('memberFlywheel')}</ChartTitle>
       
       <StatsGrid>
         <StatsRow>
           <StatItem>
-            <div className="label">会员总规模</div>
-            <div className="value">{memberData.totalMembers}<span className="unit">万人</span></div>
+            <div className="label">{t('totalMembers')}</div>
+            <div className="value">{memberData.totalMembers}<span className="unit">{unitWan}</span></div>
           </StatItem>
           <StatItem>
-            <div className="label">本月新增</div>
-            <div className="value">{memberData.monthlyNewMembers}<span className="unit">万人</span></div>
+            <div className="label">{t('monthlyNewMembers')}</div>
+            <div className="value">{memberData.monthlyNewMembers}<span className="unit">{unitWan}</span></div>
           </StatItem>
         </StatsRow>
         <StatsRow>
           <StatItem>
-            <div className="label">跨店复购率</div>
-            <div className="value">{memberData.crossStoreRepurchase}<span className="unit">%</span></div>
+            <div className="label">{t('crossStoreRepurchase')}</div>
+            <div className="value">{memberData.crossStoreRepurchase}<span className="unit">{unitPercent}</span></div>
           </StatItem>
           <StatItem>
-            <div className="label">会员消费占比</div>
-            <div className="value">{memberData.memberConsumptionRatio}<span className="unit">%</span></div>
+            <div className="label">{t('memberConsumptionRatio')}</div>
+            <div className="value">{memberData.memberConsumptionRatio}<span className="unit">{unitPercent}</span></div>
           </StatItem>
           <StatItem>
-            <div className="label">高价值会员</div>
-            <div className="value">{memberData.highValueRatio}<span className="unit">%</span></div>
+            <div className="label">{t('highValueMembers')}</div>
+            <div className="value">{memberData.highValueRatio}<span className="unit">{unitPercent}</span></div>
           </StatItem>
         </StatsRow>
       </StatsGrid>
@@ -347,7 +357,7 @@ const MemberTrendChart: React.FC<MemberTrendChartProps> = ({
       <ChartSection>
         <MainChart ref={mainChartRef} />
         <SmallChart>
-          <div className="title">6店会员消费占比</div>
+          <div className="title">{t('memberConsumptionByStore')}</div>
           <div className="chart" ref={smallChartRef} />
         </SmallChart>
       </ChartSection>
