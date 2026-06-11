@@ -173,7 +173,7 @@ const translationKeys: Record<string, BilingualLabel> = {
   languageSwitch: { zh: '切换语言', en: 'Language' },
   
   // 单位
-  unitYuan: { zh: '元', en: 'CNY' },
+  unitYuan: { zh: '元', en: 'USD' },
   unitWan: { zh: '万', en: 'K' },
   unitRooms: { zh: '间', en: 'rooms' },
   unitHours: { zh: '小时', en: 'hrs' },

@@ -108,7 +108,7 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
           const revparLabel = t('revpar');
           const gopLabel = t('gopMargin');
           if (language === 'en') {
-            return `${displayName}<br/>${roomCountLabel}: ${data.roomCount}<br/>${occLabel}: ${data.occupancy}%<br/>${revparLabel}: ${data.revPAR} CNY<br/>${gopLabel}: ${data.gopRate}%`;
+            return `${displayName}<br/>${roomCountLabel}: ${data.roomCount}<br/>${occLabel}: ${data.occupancy}%<br/>${revparLabel}: ${data.revPAR} USD<br/>${gopLabel}: ${data.gopRate}%`;
           }
           return `${displayName}<br/>房量: ${data.roomCount}间<br/>入住率: ${data.occupancy}%<br/>RevPAR: ${data.revPAR}元<br/>GOP率: ${data.gopRate}%`;
         }
@@ -121,7 +121,7 @@ const StoreRevenueChart: React.FC<StoreRevenueChartProps> = ({
       },
       xAxis: {
         type: 'value',
-        name: language === 'en' ? 'Revenue (10K CNY)' : '营收(万元)',
+        name: language === 'en' ? 'Revenue (USD)' : '营收(万元)',
         nameTextStyle: {
           color: 'rgba(255, 255, 255, 0.5)',
           fontSize: 9

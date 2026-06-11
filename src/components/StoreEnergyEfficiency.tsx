@@ -123,8 +123,8 @@ const StoreEnergyEfficiency: React.FC<StoreEnergyEfficiencyProps> = ({
     },
     // 单位
     unitWan: language === 'zh' ? '万' : 'K',
-    unitYuanRoom: language === 'zh' ? '元/间' : 'CNY/room',
-    unitYuanPerson: language === 'zh' ? '元/人' : 'CNY/person',
+    unitYuanRoom: language === 'zh' ? '元/间' : 'USD/room',
+    unitYuanPerson: language === 'zh' ? '元/人' : 'USD/person',
     // Y轴名称
     yAxisEnergy: language === 'zh' ? '能耗(万)' : 'Energy(K)',
     yAxisRatio: language === 'zh' ? '占比(%)' : 'Ratio(%)',

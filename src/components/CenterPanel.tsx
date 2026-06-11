@@ -483,7 +483,7 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
     {
       label: t(headerLabels.todayRevenue),
       value: safeData.todayRevenue,
-      unit: language === 'zh' ? '万元' : '10K CNY',
+      unit: language === 'zh' ? '万元' : 'USD',
       icon: '💰',
       trend: { yoy: safeData.yoyGrowth, mom: safeData.momGrowth },
       type: 'revenue'
@@ -491,7 +491,7 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
     {
       label: t(headerLabels.monthlyRevenue),
       value: safeData.monthlyRevenue,
-      unit: language === 'zh' ? '万元' : '10K CNY',
+      unit: language === 'zh' ? '万元' : 'USD',
       icon: '📊',
       note: { label: t(headerLabels.annualTargetRate), value: `${safeData.annualTargetRate.toFixed(1)}%` },
       type: 'monthly'
@@ -506,14 +506,14 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
     {
       label: t(headerLabels.clusterADR),
       value: safeData.clusterADR,
-      unit: language === 'zh' ? '元' : 'CNY',
+      unit: language === 'zh' ? '元' : 'USD',
       icon: '💵',
       type: 'adr'
     },
     {
       label: t(headerLabels.revPAR),
       value: safeData.revPAR,
-      unit: language === 'zh' ? '元' : 'CNY',
+      unit: language === 'zh' ? '元' : 'USD',
       icon: '📈',
       type: 'revpar'
     },
@@ -584,7 +584,7 @@ const CenterPanel: React.FC<CenterPanelProps> = ({
           </div>
           <div className="avg-item">
             <div className="label">{language === 'zh' ? 'RevPAR均值' : 'Avg RevPAR'}</div>
-            <div className="value">{avgRevPAR}<span className="unit">{language === 'zh' ? '元' : 'CNY'}</span></div>
+            <div className="value">{avgRevPAR}<span className="unit">{language === 'zh' ? '元' : 'USD'}</span></div>
           </div>
           <div className="avg-item">
             <div className="label">{language === 'zh' ? 'GOP率均值' : 'Avg GOP'}</div>

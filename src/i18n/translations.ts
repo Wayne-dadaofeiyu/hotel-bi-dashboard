@@ -243,8 +243,8 @@ export const panelTitles = {
 
 // ==================== 单位标签 ====================
 export const unitLabels = {
-  yuan: { zh: '元', en: 'CNY' },
-  wanYuan: { zh: '万元', en: '10K CNY' },
+  yuan: { zh: '元', en: 'USD' },
+  wanYuan: { zh: '万元', en: 'USD' },
   wan: { zh: '万', en: 'K' },
   percent: { zh: '%', en: '%' },
   rooms: { zh: '间', en: 'rooms' },
@@ -341,9 +341,10 @@ export function formatRevenue(value: number, lang: Language): string {
     // 中文：保留1位小数，单位万元
     return `${value.toFixed(1)}万元`;
   } else {
-    // 英文：转换为完整数值，添加千位分隔符和货币符号
+    // 英文：直接换单位，数值不变（数值×10000，显示为美元）
+    // 例如：14.5万元 → $145,000 USD（不是汇率换算，是档次映射）
     const fullValue = Math.round(value * 10000);
-    return `${fullValue.toLocaleString('en-US')} CNY`;
+    return `$${fullValue.toLocaleString('en-US')} USD`;
   }
 }
 
