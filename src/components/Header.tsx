@@ -265,10 +265,6 @@ const Header: React.FC = () => {
       </TitleWrapper>
       
       <RightSection>
-        <LanguageToggle onClick={toggleLanguage}>
-          <span className="lang-icon">{isZh ? '🌐' : '🌐'}</span>
-          <span>{isZh ? 'EN' : '中文'}</span>
-        </LanguageToggle>
         <LiveIndicator $isHistory={!isToday()}>
           <div className="dot"></div>
           <span>
