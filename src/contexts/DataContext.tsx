@@ -67,8 +67,6 @@ interface StoreDailyDataItem {
     protocol: number;
     ota: number;
     tmc: number;
-    miniapp: number;
-    newMedia: number;
     other: number;
   };
 }

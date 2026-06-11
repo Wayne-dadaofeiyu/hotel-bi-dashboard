@@ -473,13 +473,11 @@ export function generateServiceQualityForDate(currentDate: Date) {
  */
 export function generateStoreDailyDataForDate(currentDate: Date, storesData: ReturnType<typeof generateAllStoresDataForDate>) {
   return storesData.map(store => {
-    // 渠道分布（基础比例 + 随机波动）
-    const protocol = parseFloat((33 - randomInRange(0, 3)).toFixed(1));
-    const ota = parseFloat((25 + randomInRange(-1, 2)).toFixed(1));
-    const tmc = parseFloat((18 + randomInRange(-1, 1)).toFixed(1));
-    const miniapp = parseFloat((8 + randomInRange(-1, 1)).toFixed(1));
-    const newMedia = parseFloat((11 + randomInRange(-1, 1)).toFixed(1));
-    const other = parseFloat((100 - protocol - ota - tmc - miniapp - newMedia).toFixed(1));
+    // 渠道分布（基础比例 + 随机波动，已移除新媒体和微信小程序）
+    const protocol = parseFloat((39 + randomInRange(-1, 2)).toFixed(1));
+    const ota = parseFloat((31 + randomInRange(-1, 1)).toFixed(1));
+    const tmc = parseFloat((23 + randomInRange(-1, 1)).toFixed(1));
+    const other = parseFloat((100 - protocol - ota - tmc).toFixed(1));
     
     return {
       storeName: store.storeName,
@@ -490,8 +488,6 @@ export function generateStoreDailyDataForDate(currentDate: Date, storesData: Ret
         protocol,
         ota,
         tmc,
-        miniapp,
-        newMedia,
         other: Math.max(0, other)
       }
     };

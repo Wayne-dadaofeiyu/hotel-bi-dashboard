@@ -24,19 +24,15 @@ const channelNameMap: Record<string, { zh: string; en: string }> = {
   '大客户/协议单位': { zh: '大客户/协议单位', en: 'Corporate Accounts' },
   'OTA平台': { zh: 'OTA平台', en: 'OTA Platform' },
   'TMC商旅': { zh: 'TMC商旅', en: 'TMC Business Travel' },
-  '新媒体': { zh: '新媒体', en: 'New Media' },
-  '微信小程序': { zh: '微信小程序', en: 'WeChat Mini App' },
   '散客': { zh: '散客', en: 'Walk-in' },
 };
 
-// 方案中的真实数据
+// 方案中的真实数据（已移除新媒体和微信小程序）
 const defaultChannelData: ChannelData[] = [
-  { channelName: '大客户/协议单位', percentage: 33.2, color: '#ff6b6b' },
-  { channelName: 'OTA平台', percentage: 25.1, color: '#ffd93d' },
-  { channelName: 'TMC商旅', percentage: 17.9, color: '#6bcb77' },
-  { channelName: '新媒体', percentage: 11.3, color: '#4d96ff' },
-  { channelName: '微信小程序', percentage: 8.1, color: '#9b5de5' },
-  { channelName: '散客', percentage: 4.4, color: '#f15bb5' }
+  { channelName: '大客户/协议单位', percentage: 38.2, color: '#ff6b6b' },
+  { channelName: 'OTA平台', percentage: 31.1, color: '#ffd93d' },
+  { channelName: 'TMC商旅', percentage: 21.9, color: '#6bcb77' },
+  { channelName: '散客', percentage: 8.8, color: '#f15bb5' }
 ];
 
 const ChannelChart: React.FC<ChannelChartProps> = ({ data = defaultChannelData }) => {

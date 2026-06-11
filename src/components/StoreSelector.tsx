@@ -186,8 +186,6 @@ const CHANNEL_COLORS: Record<string, string> = {
   protocol: '#ff6b6b',
   ota: '#ffd93d',
   tmc: '#6bcb77',
-  miniapp: '#4d96ff',
-  newMedia: '#9b5de5',
   other: '#9ca3af'
 };
 
@@ -195,8 +193,6 @@ const CHANNEL_NAMES: Record<string, { zh: string; en: string }> = {
   protocol: { zh: '协议', en: 'Contract' },
   ota: { zh: 'OTA', en: 'OTA' },
   tmc: { zh: 'TMC', en: 'TMC' },
-  miniapp: { zh: '小程序', en: 'Mini App' },
-  newMedia: { zh: '新媒体', en: 'New Media' },
   other: { zh: '其他', en: 'Other' }
 };
 
@@ -216,8 +212,6 @@ interface ChannelDistribution {
   protocol: number;
   ota: number;
   tmc: number;
-  miniapp: number;
-  newMedia: number;
   other: number;
 }
 

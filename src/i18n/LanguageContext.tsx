@@ -40,8 +40,6 @@ const translationKeys: Record<string, BilingualLabel> = {
   protocol: { zh: '协议', en: 'Contract' },
   ota: { zh: 'OTA', en: 'OTA' },
   tmc: { zh: 'TMC', en: 'TMC' },
-  miniapp: { zh: '小程序', en: 'Mini App' },
-  newMedia: { zh: '新媒体', en: 'New Media' },
   other: { zh: '其他', en: 'Other' },
   
   // 页面标题

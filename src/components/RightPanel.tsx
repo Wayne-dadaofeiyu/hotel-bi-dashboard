@@ -187,8 +187,8 @@ const ServiceRadarChart: React.FC<{ data: { nps: number; positiveRate: number; n
   return <div ref={chartRef} style={{ width: '100%', height: '100%' }} />;
 };
 
-// 渠道分布饼图
-const ChannelPieChart: React.FC<{ data: { protocol: number; ota: number; tmc: number; miniapp: number; newMedia: number; other: number }; language: Language }> = ({ data, language }) => {
+// 渠道分布饼图（已移除新媒体和微信小程序）
+const ChannelPieChart: React.FC<{ data: { protocol: number; ota: number; tmc: number; other: number }; language: Language }> = ({ data, language }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
 
@@ -204,16 +204,12 @@ const ChannelPieChart: React.FC<{ data: { protocol: number; ota: number; tmc: nu
           { name: '协议单位', value: data.protocol },
           { name: 'OTA', value: data.ota },
           { name: 'TMC商旅', value: data.tmc },
-          { name: '小程序', value: data.miniapp },
-          { name: '新媒体', value: data.newMedia },
           { name: '其他', value: data.other }
         ]
       : [
           { name: 'Corporate', value: data.protocol },
           { name: 'OTA', value: data.ota },
           { name: 'TMC', value: data.tmc },
-          { name: 'Mini App', value: data.miniapp },
-          { name: 'New Media', value: data.newMedia },
           { name: 'Other', value: data.other }
         ];
 
@@ -354,8 +350,6 @@ interface StoreDailyData {
     protocol: number;
     ota: number;
     tmc: number;
-    miniapp: number;
-    newMedia: number;
     other: number;
   };
 }

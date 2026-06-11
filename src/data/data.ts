@@ -98,13 +98,12 @@ export const clusterAverage = {
 };
 
 // ==================== 3. 全渠道客源数据 ====================
+// 已移除新媒体和微信小程序，百分比重新分配
 export const channelData = [
-  { channelName: "大客户/协议单位", percentage: 33.2, color: '#ff6b6b' },
-  { channelName: "OTA平台", percentage: 25.1, color: '#ffd93d' },
-  { channelName: "TMC商旅", percentage: 17.9, color: '#6bcb77' },
-  { channelName: "新媒体", percentage: 11.3, color: '#4d96ff' },
-  { channelName: "微信小程序", percentage: 8.1, color: '#9b5de5' },
-  { channelName: "散客", percentage: 4.4, color: '#f15bb5' }
+  { channelName: "大客户/协议单位", percentage: 38.2, color: '#ff6b6b' },
+  { channelName: "OTA平台", percentage: 31.1, color: '#ffd93d' },
+  { channelName: "TMC商旅", percentage: 21.9, color: '#6bcb77' },
+  { channelName: "散客", percentage: 8.8, color: '#f15bb5' }
 ];
 
 // ==================== 4. 会员数据 ====================
@@ -335,12 +334,10 @@ export const storeDailyData = [
     occupancy: 91.3,
     adr: 249,               // 品牌溢价
     channelDistribution: {
-      protocol: 34.2,
-      ota: 24.5,
-      tmc: 18.8,
-      miniapp: 8.9,
-      newMedia: 12.6,
-      other: 1.0
+      protocol: 40.8,       // +6.6 (原34.2 + miniapp8.9/2 + newMedia12.6/2)
+      ota: 30.5,            // +6.0
+      tmc: 23.8,            // +5.0
+      other: 4.9            // 剩余分配
     }
   },
   {
@@ -349,12 +346,10 @@ export const storeDailyData = [
     occupancy: 84.2,        // 季节性波动大
     adr: 259,               // 商务定价高
     channelDistribution: {
-      protocol: 33.7,
-      ota: 25.1,
-      tmc: 18.5,
-      miniapp: 8.6,
-      newMedia: 12.1,
-      other: 2.0
+      protocol: 40.2,       // +6.5
+      ota: 31.1,            // +6.0
+      tmc: 23.5,            // +5.0
+      other: 5.2            // 剩余
     }
   },
   {
@@ -363,12 +358,10 @@ export const storeDailyData = [
     occupancy: 89.5,        // 地段好，入住率高
     adr: 219,               // 定价偏保守
     channelDistribution: {
-      protocol: 33.1,
-      ota: 24.8,
-      tmc: 19.2,
-      miniapp: 8.3,
-      newMedia: 11.7,
-      other: 2.9
+      protocol: 39.6,       // +6.5
+      ota: 30.8,            // +6.0
+      tmc: 24.2,            // +5.0
+      other: 5.4            // 剩余
     }
   },
   {
@@ -377,12 +370,10 @@ export const storeDailyData = [
     occupancy: 82.5,        // 竞争激烈
     adr: 251,               // 中等定价
     channelDistribution: {
-      protocol: 32.5,
-      ota: 25.3,
-      tmc: 17.9,
-      miniapp: 8.1,
-      newMedia: 11.3,
-      other: 4.9
+      protocol: 39.0,       // +6.5
+      ota: 31.3,            // +6.0
+      tmc: 22.9,            // +5.0
+      other: 6.8            // 剩余
     }
   },
   {
@@ -391,12 +382,10 @@ export const storeDailyData = [
     occupancy: 88.7,        // 社区型，稳定
     adr: 227,               // 中等定价
     channelDistribution: {
-      protocol: 31.8,
-      ota: 25.7,
-      tmc: 17.6,
-      miniapp: 7.9,
-      newMedia: 10.9,
-      other: 6.1
+      protocol: 38.3,       // +6.5
+      ota: 31.7,            // +6.0
+      tmc: 22.6,            // +5.0
+      other: 7.4            // 剩余
     }
   },
   {
@@ -405,12 +394,10 @@ export const storeDailyData = [
     occupancy: 86.1,        // 定价灵活
     adr: 223,               // 适中定价
     channelDistribution: {
-      protocol: 30.9,
-      ota: 26.2,
-      tmc: 17.2,
-      miniapp: 7.7,
-      newMedia: 10.5,
-      other: 7.5
+      protocol: 37.4,       // +6.5
+      ota: 32.2,            // +6.0
+      tmc: 22.2,            // +5.0
+      other: 8.2            // 剩余
     }
   }
 ];

@@ -139,8 +139,6 @@ export interface ChannelDistribution {
   protocol: number;
   ota: number;
   tmc: number;
-  miniapp: number;
-  newMedia: number;
   other: number;
 }
 
