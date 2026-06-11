@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getStoreName } from '../i18n/translations';
 
 const ChartContainer = styled.div`
   height: 100%;
@@ -126,7 +127,12 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data }) => {
       linenChartInstance.current = echarts.init(linenChartRef.current);
     }
 
-    const storeNames = chartData.linenWearRate.map(item => item.storeName.replace('店', ''));
+    const storeNames = chartData.linenWearRate.map(item => {
+      const shortName = item.storeName.replace('店', '');
+      return language === 'en' 
+        ? getStoreName(item.storeName, language).replace(' Hotel', '')
+        : shortName;
+    });
     const values = chartData.linenWearRate.map(item => item.value);
 
     const avgLabel = language === 'en' ? 'Avg' : '均值';
@@ -213,7 +219,12 @@ const SupplyChainChart: React.FC<SupplyChainChartProps> = ({ data }) => {
       energyChartInstance.current = echarts.init(energyChartRef.current);
     }
 
-    const storeNames = chartData.energyCost.map(item => item.storeName.replace('店', ''));
+    const storeNames = chartData.energyCost.map(item => {
+      const shortName = item.storeName.replace('店', '');
+      return language === 'en' 
+        ? getStoreName(item.storeName, language).replace(' Hotel', '')
+        : shortName;
+    });
     const values = chartData.energyCost.map(item => item.value);
 
     const avgLabel = language === 'en' ? 'Avg' : '均值';

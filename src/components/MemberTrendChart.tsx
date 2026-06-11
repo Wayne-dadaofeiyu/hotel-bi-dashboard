@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import styled from 'styled-components';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getStoreName } from '../i18n/translations';
 
 const ChartContainer = styled.div`
   height: 100%;
@@ -255,7 +256,12 @@ const MemberTrendChart: React.FC<MemberTrendChartProps> = ({
       },
       xAxis: {
         type: 'category',
-        data: memberConsumptionByStore.map(item => item.storeName.replace('店', '')),
+        data: memberConsumptionByStore.map(item => {
+          const shortName = item.storeName.replace('店', '');
+          return language === 'en' 
+            ? getStoreName(item.storeName, language).replace(' Hotel', '')
+            : shortName;
+        }),
         axisLine: {
           lineStyle: {
             color: 'rgba(0, 240, 255, 0.3)'
