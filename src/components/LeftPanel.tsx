@@ -70,12 +70,12 @@ const MemberCard = styled(ChartCard)`
 `;
 
 const RevenueCard = styled(ChartCard)`
-  min-height: 200px;
+  min-height: 240px;
   flex: 0 0 auto;
 `;
 
 const SupplyCard = styled(ChartCard)`
-  min-height: 160px;
+  min-height: 220px;
   flex: 0 0 auto;
 `;
 

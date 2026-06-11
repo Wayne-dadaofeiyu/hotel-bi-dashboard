@@ -116,29 +116,29 @@ const RevenueStructureChart: React.FC<RevenueStructureChartProps> = ({ data }) =
       },
       legend: [
         {
-          orient: 'vertical',
-          right: '2%',
-          top: '8%',
+          orient: 'horizontal',
+          right: 'center',
+          top: '2%',
           textStyle: {
             color: '#ffffff',
             fontSize: 9
           },
-          itemWidth: 8,
-          itemHeight: 8,
-          itemGap: 4,
+          itemWidth: 10,
+          itemHeight: 10,
+          itemGap: 8,
           data: translatedOuter.map(item => item.name)
         },
         {
-          orient: 'vertical',
-          right: '2%',
-          bottom: '12%',
+          orient: 'horizontal',
+          right: 'center',
+          bottom: '2%',
           textStyle: {
             color: '#ffffff',
             fontSize: 9
           },
-          itemWidth: 8,
-          itemHeight: 8,
-          itemGap: 4,
+          itemWidth: 10,
+          itemHeight: 10,
+          itemGap: 8,
           data: translatedInner.map(item => item.name)
         }
       ],
